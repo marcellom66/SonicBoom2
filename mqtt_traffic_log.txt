@@ -1,0 +1,9 @@
+16:37:23.420 | --- INIZIO MONITORAGGIO TRAFFICO MQTT ---
+16:37:23.420 | Topic | Payload | QoS | Retain
+16:37:23.530 | Connesso al broker con codice: 0
+16:37:23.640 | lampada/group/Elman/state/LMP00000030 | off:1744122818 | QoS: 0 | Retain: True
+16:37:23.640 | lampada/group/Elman/state/LMP00000059 | off:1744120807 | QoS: 0 | Retain: True
+16:37:23.640 | lampada/group/Elman/status/LMP00000030 | online:1744122818 | QoS: 0 | Retain: True
+16:37:23.640 | lampada/group/Elman/status/LMP00000059 | online:1744120807 | QoS: 0 | Retain: True
+16:38:23.985 | Disconnesso normalmente
+16:38:23.986 | --- FINE MONITORAGGIO (4 messaggi) ---

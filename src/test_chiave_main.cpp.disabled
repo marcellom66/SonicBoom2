@@ -1,0 +1,250 @@
+/**
+ * @file test_chiave.cpp
+ * @brief Test programma per verificare il riconoscimento GPIO chiave
+ * @author Claude AI Assistant
+ * @date 2024
+ * 
+ * ISTRUZIONI:
+ * 1. Caricare questo programma sull'ESP32-C6
+ * 2. Aprire monitor seriale a 115200 baud
+ * 3. Testare chiave OFF/ON e osservare i valori
+ * 4. Digitare comandi nel monitor seriale per test aggiuntivi
+ */
+
+#include <Arduino.h>
+#include <driver/gpio.h>
+
+// Pin configurazione (copiata dal progetto principale)
+#define PIN_ADC_KEY      4  // GPIO4 - Pin chiave
+#define ADC_VKEY_FACTOR  6.7560  // Fattore di conversione ADC
+
+// Variabili per monitoraggio
+bool last_digital_state = false;
+float last_analog_voltage = 0.0;
+unsigned long last_print_time = 0;
+unsigned long last_edge_time = 0;
+int edge_count = 0;
+
+// Dichiarazioni funzioni
+void showDetailedStatus();
+void testPullResistors();
+void showHelp();
+
+void setup() {
+    Serial.begin(115200);
+    delay(1000);
+    
+    Serial.println();
+    Serial.println("==============================================");
+    Serial.println("🔧 TEST CHIAVE - ESP32-C6 GPIO4 MONITOR");
+    Serial.println("==============================================");
+    Serial.println();
+    
+    // Configura GPIO4 come input
+    pinMode(PIN_ADC_KEY, INPUT);
+    
+    // Configura pulldown per migliorare rilevamento
+    gpio_pulldown_en(GPIO_NUM_4);
+    gpio_pullup_dis(GPIO_NUM_4);
+    
+    Serial.println("✅ GPIO4 configurato come INPUT con PULLDOWN");
+    Serial.println("📍 Pin ADC_KEY: GPIO" + String(PIN_ADC_KEY));
+    Serial.println("🔢 Fattore conversione: " + String(ADC_VKEY_FACTOR, 4));
+    Serial.println();
+    
+    Serial.println("📖 COMANDI DISPONIBILI:");
+    Serial.println("  'status' = Mostra stato attuale");
+    Serial.println("  'test'   = Test pullup/pulldown");
+    Serial.println("  'edge'   = Abilita/disabilita detect edge");
+    Serial.println("  'help'   = Mostra questo help");
+    Serial.println();
+    
+    Serial.println("🚀 AVVIO MONITORAGGIO CONTINUO...");
+    Serial.println("   (chiave OFF dovrebbe mostrare ~0V, chiave ON ~2.1V+)");
+    Serial.println();
+}
+
+void loop() {
+    // *** LETTURA CONTINUA STATO GPIO ***
+    
+    // Lettura digitale
+    bool digital_state = digitalRead(PIN_ADC_KEY);
+    
+    // Non usiamo ADC per evitare conflitti GPIO
+    int raw_adc = 0;
+    float voltage_simple = 0.0;
+    float voltage_scaled = 0.0;
+    
+    // *** RILEVAMENTO EDGE ***
+    if (digital_state != last_digital_state) {
+        edge_count++;
+        last_edge_time = millis();
+        
+        Serial.println();
+        Serial.println("🔄 === EDGE RILEVATO #" + String(edge_count) + " ===");
+        Serial.println("   Transizione: " + String(last_digital_state ? "HIGH→LOW" : "LOW→HIGH"));
+        Serial.println("   Timestamp: " + String(millis()) + "ms");
+        Serial.println("   Digital State: " + String(digital_state ? "HIGH (1)" : "LOW (0)"));
+        Serial.println("   Pin Configuration: GPIO mode only");
+        Serial.println("==========================================");
+        Serial.println();
+    }
+    
+    // *** LOG PERIODICO (ogni 2 secondi) ***
+    if (millis() - last_print_time > 2000) {
+        last_print_time = millis();
+        
+        // Solo se cambiamenti significativi 
+        if (digital_state != last_digital_state) {
+            
+            Serial.println("📊 STATO CHIAVE:");
+            Serial.println("   Digital: " + String(digital_state ? "HIGH" : "LOW"));
+            Serial.println("   Mode: GPIO only (no ADC conflicts)");
+            Serial.println("   Pulldown: ENABLED");
+            Serial.println("   Threshold: " + String(digital_state ? "ABOVE ~2.4V" : "BELOW ~0.8V"));
+            Serial.println();
+        }
+        
+        last_analog_voltage = voltage_simple;
+    }
+    
+    last_digital_state = digital_state;
+    
+    // *** GESTIONE COMANDI SERIALI ***
+    if (Serial.available()) {
+        String command = Serial.readStringUntil('\n');
+        command.trim();
+        command.toLowerCase();
+        
+        if (command == "status") {
+            showDetailedStatus();
+        }
+        else if (command == "test") {
+            testPullResistors();
+        }
+        else if (command == "edge") {
+            Serial.println("🔄 Edge counter reset. Edges rilevati: " + String(edge_count));
+            edge_count = 0;
+        }
+        else if (command == "help") {
+            showHelp();
+        }
+        else {
+            Serial.println("❌ Comando sconosciuto: '" + command + "'");
+            Serial.println("   Digita 'help' per vedere comandi disponibili");
+        }
+    }
+    
+    delay(50);  // Campionamento ogni 50ms
+}
+
+void showDetailedStatus() {
+    Serial.println();
+    Serial.println("📋 === STATUS DETTAGLIATO ===");
+    
+    int raw_adc = analogRead(PIN_ADC_KEY);
+    bool digital_state = digitalRead(PIN_ADC_KEY);
+    float voltage = (raw_adc * 3.3) / 4095.0;
+    float scaled = voltage * ADC_VKEY_FACTOR;
+    
+    Serial.println("🔌 GPIO4 Configuration:");
+    Serial.println("   Pulldown: ENABLED");
+    Serial.println("   Pullup: DISABLED");
+    Serial.println("   Mode: INPUT");
+    
+    Serial.println();
+    Serial.println("📊 Current Readings:");
+    Serial.println("   ADC Raw: " + String(raw_adc) + " / 4095 (" + String((raw_adc*100)/4095, 1) + "%)");
+    Serial.println("   Digital: " + String(digital_state ? "HIGH (1)" : "LOW (0)"));
+    Serial.println("   Voltage: " + String(voltage, 4) + "V");
+    Serial.println("   Scaled:  " + String(scaled, 4) + "V");
+    
+    Serial.println();
+    Serial.println("🎯 Thresholds:");
+    Serial.println("   LOW:  0.0V - 0.8V");
+    Serial.println("   GRAY: 0.8V - 2.4V  ← Zona problematica");
+    Serial.println("   HIGH: 2.4V - 3.3V");
+    
+    Serial.println();
+    Serial.println("📈 Statistics:");
+    Serial.println("   Edges detected: " + String(edge_count));
+    Serial.println("   Last edge: " + String(millis() - last_edge_time) + "ms ago");
+    Serial.println("   Uptime: " + String(millis()/1000) + "s");
+    
+    Serial.println("===============================");
+    Serial.println();
+}
+
+void testPullResistors() {
+    Serial.println();
+    Serial.println("🧪 === TEST PULL RESISTORS ===");
+    
+    // Test 1: Nessun pull
+    gpio_pulldown_dis(GPIO_NUM_4);
+    gpio_pullup_dis(GPIO_NUM_4);
+    delay(100);
+    int raw_floating = analogRead(PIN_ADC_KEY);
+    
+    // Test 2: Pulldown
+    gpio_pulldown_en(GPIO_NUM_4);
+    gpio_pullup_dis(GPIO_NUM_4);
+    delay(100);
+    int raw_pulldown = analogRead(PIN_ADC_KEY);
+    
+    // Test 3: Pullup
+    gpio_pulldown_dis(GPIO_NUM_4);
+    gpio_pullup_en(GPIO_NUM_4);
+    delay(100);
+    int raw_pullup = analogRead(PIN_ADC_KEY);
+    
+    // Ripristina configurazione normale (pulldown)
+    gpio_pulldown_en(GPIO_NUM_4);
+    gpio_pullup_dis(GPIO_NUM_4);
+    
+    Serial.println("Risultati test:");
+    Serial.println("   Floating: " + String(raw_floating) + " (" + String((raw_floating*3.3)/4095.0, 3) + "V)");
+    Serial.println("   Pulldown: " + String(raw_pulldown) + " (" + String((raw_pulldown*3.3)/4095.0, 3) + "V)");
+    Serial.println("   Pullup:   " + String(raw_pullup) + " (" + String((raw_pullup*3.3)/4095.0, 3) + "V)");
+    
+    Serial.println();
+    Serial.println("💡 Interpretazione:");
+    if (raw_pulldown < 200) {
+        Serial.println("   ✅ Pulldown funziona correttamente");
+    } else {
+        Serial.println("   ⚠️ Pulldown potrebbe non funzionare");
+    }
+    
+    if (raw_pullup > 3800) {
+        Serial.println("   ✅ Pullup funziona correttamente");
+    } else {
+        Serial.println("   ⚠️ Pullup potrebbe non funzionare");
+    }
+    
+    Serial.println("   📝 Configurazione ripristinata: PULLDOWN attivo");
+    Serial.println("===============================");
+    Serial.println();
+}
+
+void showHelp() {
+    Serial.println();
+    Serial.println("📖 === HELP - COMANDI DISPONIBILI ===");
+    Serial.println();
+    Serial.println("🔤 Comandi da digitare nel monitor seriale:");
+    Serial.println("   status  - Mostra stato dettagliato GPIO4");
+    Serial.println("   test    - Test configurazioni pullup/pulldown");  
+    Serial.println("   edge    - Reset contatore edges rilevati");
+    Serial.println("   help    - Mostra questo help");
+    Serial.println();
+    Serial.println("🎯 Come testare la chiave:");
+    Serial.println("   1. Con chiave OFF → dovresti vedere ~0V, LOW");
+    Serial.println("   2. Con chiave ON  → dovresti vedere ~2.1V+");
+    Serial.println("   3. Ogni cambio genera un 'EDGE RILEVATO'");
+    Serial.println();
+    Serial.println("⚠️ Note:");
+    Serial.println("   - Tensioni 0.8V-2.4V sono 'zona grigia'");
+    Serial.println("   - ESP32-C6 riconosce HIGH solo sopra ~2.4V");
+    Serial.println("   - Se 2.1V appare come LOW, è normale");
+    Serial.println();
+    Serial.println("=====================================");
+    Serial.println();
+}

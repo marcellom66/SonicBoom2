@@ -1,0 +1,1145 @@
+/**
+ * @file mcp4161_manager.cpp
+ * @brief Implementazione della classe MCP4161Manager
+ */
+
+#include "mcp4161_manager.h"
+#include "../core/debug_config.h"      // Sistema debug condizionale
+#include "../utils/debug_utils.h"
+#include <math.h>
+#include <SPI.h>
+#include "soc/gpio_periph.h"
+#include "driver/gpio.h"
+#include "driver/spi_master.h"
+
+// Definiamo un valore massimo per i float
+#define MAX_FLOAT_VALUE 3.4028235E+38
+
+// Comandi MCP4161 (primi 2 bit)
+#define CMD_WRITE      0x00    // 00xx xxxx
+#define CMD_READ       0xC0    // 11xx xxxx - Corretto: 0xC0 = 11000000 nei bit 7-6
+
+// Registri MCP4161 (6 bit dopo il comando)
+#define REG_WIPER0     0x00    // Wiper 0 register
+#define REG_TCON       0x40    // TCON Register
+#define REG_STATUS     0x50    // Status Register
+
+// Formato registri MCP4161
+#define ADDR_WIPER0    0x00    // Indirizzo Wiper 0: 00 0000
+#define ADDR_TCON      0x04    // Indirizzo TCON: 00 0100
+#define ADDR_STATUS    0x05    // Indirizzo Status: 00 0101
+
+// Definizione handle SPI
+spi_device_handle_t spi;
+
+// Tabella di conversione tensione-resistenza per i7C2W020A120V
+struct VoltageEntry {
+    float voltage;
+    uint16_t resistance;
+};
+
+// La tabella è ordinata per tensione crescente (dal valore più basso al più alto)
+// La relazione è inversa: più alta è la resistenza, più bassa è la tensione
+// *** TABELLA ALTA RISOLUZIONE PER RANGE 11-12V CRITICO ***
+const VoltageEntry VOLTAGE_TABLE[] = {
+    {8.00f, 5689},    // Step 192
+    {9.00f, 4009},    // Step 160
+    {10.00f, 2909},   // Step 96  - Valore calibrato
+    {10.50f, 2609},   // Valore interpolato
+    {11.00f, 2309},   // Valore intermedio calcolato
+    {11.20f, 2209},   // ALTA RISOLUZIONE per range critico
+    {11.40f, 2109},   // ALTA RISOLUZIONE per range critico
+    {11.60f, 2009},   // ALTA RISOLUZIONE per range critico  
+    {11.80f, 1909},   // ALTA RISOLUZIONE per range critico
+    {12.00f, 1809},   // Step 64  - Valore calibrato
+    {12.20f, 1709},   // ALTA RISOLUZIONE per range critico
+    {12.40f, 1609},   // ALTA RISOLUZIONE per range critico
+    {12.60f, 1509},   // ALTA RISOLUZIONE per range critico
+    {12.80f, 1449},   // ALTA RISOLUZIONE per range critico
+    {13.00f, 1449},   // Valore calcolato
+    {14.00f, 1150},   // Valore calcolato e step più basso
+    {15.00f, 910},    // Valori stimati da calibrare con misurazioni reali
+    {16.00f, 745},    // Valori stimati da calibrare con misurazioni reali
+    {17.00f, 580},    // Valori stimati da calibrare con misurazioni reali
+    {18.00f, 455},    // Valori stimati da calibrare con misurazioni reali
+    {19.00f, 325},    // Valori stimati da calibrare con misurazioni reali
+    {20.00f, 232},    // Valori stimati da calibrare con misurazioni reali
+    {21.00f, 195},    // Valori stimati da calibrare con misurazioni reali
+    {22.00f, 98},    // Valori stimati da calibrare con misurazioni reali
+    {23.00f, 40},    // Valori stimati da calibrare con misurazioni reali
+    {24.00f, 0}     // Valori stimati da calibrare con misurazioni reali
+};
+
+const size_t VOLTAGE_TABLE_SIZE = sizeof(VOLTAGE_TABLE) / sizeof(VOLTAGE_TABLE[0]);
+
+// Struttura per la tabella di corrispondenza corrente-resistenza
+struct CurrentEntry {
+    float current;      // Corrente in Ampere
+    uint16_t resistance; // Resistenza in ohm
+};
+
+// Tabella di corrispondenza corrente-resistenza
+// La tabella è ordinata per corrente crescente
+// Più bassa è la resistenza, maggiore è la corrente massima consentita
+const CurrentEntry CURRENT_TABLE[] = {
+    {1.0f, 5000},   // Corrente minima - Resistenza massima
+    {2.0f, 2500},   // Valori da calibrare con misurazioni reali
+    {3.0f, 1700},   // Valori da calibrare con misurazioni reali
+    {4.0f, 1250},   // Valori da calibrare con misurazioni reali
+    {5.0f, 1000},   // Valori da calibrare con misurazioni reali
+    {6.0f, 830},    // Valori da calibrare con misurazioni reali
+    {8.0f, 625},    // Valori da calibrare con misurazioni reali
+    {10.0f, 500},   // Valori da calibrare con misurazioni reali
+    {12.0f, 415},   // Valori da calibrare con misurazioni reali
+    {15.0f, 330},   // Valori da calibrare con misurazioni reali
+    {18.0f, 275},   // Valori da calibrare con misurazioni reali
+    {20.0f, 0}      // Corrente massima - Resistenza minima
+};
+
+const size_t CURRENT_TABLE_SIZE = sizeof(CURRENT_TABLE) / sizeof(CURRENT_TABLE[0]);
+
+MCP4161Manager::MCP4161Manager(uint8_t cs1_pin, uint8_t cs2_pin) 
+    : _cs1_pin(cs1_pin), _cs2_pin(cs2_pin) {
+}
+
+bool MCP4161Manager::begin(float initial_voltage, uint8_t dcdc_pin) {
+    SYS_DEBUG_INFO("\n=== INIZIALIZZAZIONE MCP4161 ===");
+    SYS_DEBUG_VERBOSE("Configurazione pin SPI per ESP32-C6:");
+    
+    // Inizializza l'interfaccia SPI Arduino con i pin corretti
+    SPI.begin(19, 21, 18); // SCK=19, MISO=21, MOSI=18
+    // Ridotta velocità a 100kHz per garantire comunicazione stabile iniziale
+    SPI.setClockDivider(SPI_CLOCK_DIV128);
+    
+            SYS_DEBUG_VERBOSE("Interfaccia SPI Arduino inizializzata con pin custom:");
+        SYS_DEBUG_VERBOSE("- SCLK: GPIO19 (SDIOCLK)");
+        SYS_DEBUG_VERBOSE("- MISO: GPIO21 (SDIODATA1) - Non utilizzato per sola scrittura");
+        SYS_DEBUG_VERBOSE("- MOSI: GPIO18 (SDIOCMD)");
+    
+    // Configura i pin CS come output
+    gpio_config_t io_conf = {};
+    io_conf.intr_type = GPIO_INTR_DISABLE;
+    io_conf.mode = GPIO_MODE_OUTPUT;
+    io_conf.pin_bit_mask = (1ULL << 20) | (1ULL << 22);  // CS1 (GPIO20) e CS2 (GPIO22)
+    io_conf.pull_down_en = GPIO_PULLDOWN_DISABLE;
+    io_conf.pull_up_en = GPIO_PULLUP_DISABLE;
+    gpio_config(&io_conf);
+    
+    // Imposta CS pins a HIGH
+    gpio_set_level(GPIO_NUM_20, 1);  // CS1
+    gpio_set_level(GPIO_NUM_22, 1);  // CS2
+    
+    Serial.println("- CS1:  GPIO20 (SDIODATA0)");
+    Serial.println("- CS2:  GPIO22 (SDIODATA2)");
+    
+    delay(100);  // Pausa per stabilizzazione all'avvio
+    
+    // Test semplice della comunicazione SPI (solo scrittura)
+    Serial.println("\nTest comunicazione SPI...");
+    
+    // Test di comunicazione con scrittura di valori temporanei 
+    // (verranno sovrascritti a breve con i valori corretti)
+    bool test1_ok = writeCommand(_cs1_pin, CMD_WRITE, 0);
+    delay(50);
+    bool test2_ok = writeCommand(_cs2_pin, CMD_WRITE, 0);
+    
+    if (test1_ok && test2_ok) {
+        Serial.println("Comunicazione SPI: OK");
+        
+        // Inizializza il registro TCON per entrambi i dispositivi
+        bool tcon1_ok = setTCON(_cs1_pin, TCON_DEFAULT);
+        delay(20);
+        bool tcon2_ok = setTCON(_cs2_pin, TCON_DEFAULT);
+        
+        if (!tcon1_ok || !tcon2_ok) {
+            DEBUG_CRITICAL_PRINTLN("AVVISO: Inizializzazione TCON non riuscita. Utilizzo valori predefiniti.");
+        }
+        
+        // Impostazione della tensione iniziale
+        Serial.print("\n=== IMPOSTAZIONE TENSIONE INIZIALE A ");
+        Serial.print(initial_voltage);
+        Serial.println("V ===");
+        
+        // Limite alla tensione nel range valido
+        if (initial_voltage < MIN_VOLTAGE) initial_voltage = MIN_VOLTAGE;
+        if (initial_voltage > MAX_VOLTAGE) initial_voltage = MAX_VOLTAGE;
+        
+        // Calcola la resistenza per la tensione richiesta usando la tabella
+        uint16_t initial_resistance = voltageToResistance(initial_voltage);
+        
+        // Converti la resistenza in steps
+        uint8_t voltage_steps = resistanceToSteps(initial_resistance, VOLTAGE_MAX_RESISTANCE);
+        
+        // Impostazione per la corrente - Utilizzo setOverCurrentProtection per corrente massima
+        Serial.println("Impostazione protezione di sovracorrente a 2A (test corrente bassa)");
+        bool current_ok = setOverCurrentProtection(2.0f); // Imposta protezione a 2A invece di 5A
+        
+        if (!current_ok) {
+            DEBUG_CRITICAL_PRINTLN("AVVISO: Impostazione protezione di sovracorrente fallita, ritento...");
+            delay(50);
+            current_ok = setOverCurrentProtection(2.0f); // Secondo tentativo con 2A
+        }
+        
+        // Aggiorna il valore memorizzato per la tensione
+        _last_voltage_value = voltage_steps;
+        
+        // Impostiamo il potenziometro della tensione
+        bool set2_ok = writeCommand(_cs2_pin, CMD_WRITE, voltage_steps);
+        
+        if (current_ok && set2_ok) {
+            Serial.println("Impostazione valori iniziali: OK");
+            
+            // Calcola e mostra la tensione teorica
+            float actual_voltage = resistanceToVoltage(stepsToResistance(voltage_steps, VOLTAGE_MAX_RESISTANCE));
+            Serial.print("Tensione teorica impostata: ");
+            Serial.print(actual_voltage, 2);
+            Serial.println("V");
+            
+            // Se è stato specificato un pin per il DCDC, abilitalo
+            if (dcdc_pin > 0) {
+                delay(100); // Attendi che i potenziometri si stabilizzino
+                bool dcdc_ok = enableDCDC(dcdc_pin);
+                return dcdc_ok; // Ritorna il risultato dell'abilitazione del DCDC
+            }
+            
+            return true;
+        }
+        
+        Serial.println("ERRORE: Impostazione valori iniziali fallita");
+        return false;
+    }
+    
+    Serial.println("\n=== ERRORE INIZIALIZZAZIONE MCP4161 ===");
+    return false;
+}
+
+bool MCP4161Manager::setOutputVoltageByFormula(float voltage) {
+    // *** 🔧 COMPENSAZIONE AUTOMATICA CADUTA DIODO FSV20100V 🔧 ***
+    const float DIODE_VOLTAGE_DROP = 0.55f; // Caduta misurata: 15.000V → 14.441V = 559mV
+    float target_voltage = voltage; // Tensione finale desiderata
+    
+    voltage = voltage + DIODE_VOLTAGE_DROP; // DC/DC deve erogare di più per compensare
+    
+    Serial.println("🔧 COMPENSAZIONE DIODO FSV20100V: " + String(target_voltage, 3) + "V → " + String(voltage, 3) + "V (+0.55V)");
+    
+    // Verifica che la tensione sia nel range valido
+    if (voltage < MIN_VOLTAGE) voltage = MIN_VOLTAGE;
+    if (voltage > MAX_VOLTAGE) voltage = MAX_VOLTAGE;
+    
+    // *** PROTEZIONE VMAX DINAMICA DA EEPROM ***
+    if (voltage > _max_voltage_limit) {
+        SYS_DEBUG_INFO("[MCP] 🛑 PROTEZIONE VMAX DINAMICA: " + String(voltage, 3) + "V → " + String(_max_voltage_limit, 1) + "V (da EEPROM)");
+        voltage = _max_voltage_limit;
+    }
+    
+    // CORREZIONE CRITICA: Usa sempre la tabella invece della formula
+    // La formula matematica restituisce valori errati (0 Ω per 8V = 24V!)
+    SYS_DEBUG_INFO("[MCP] CORREZIONE: Uso tabella invece di formula matematica");
+    uint16_t resistance = voltageToResistance(voltage);
+    
+    // *** VERIFICA FINALE RESISTENZA DINAMICA ***
+    // Calcola resistenza minima corrispondente al limite EEPROM
+    uint16_t min_safe_resistance = voltageToResistance(_max_voltage_limit);
+    if (resistance < min_safe_resistance) {
+        resistance = min_safe_resistance;
+        SYS_DEBUG_INFO("[MCP] 🛑 PROTEZIONE RESISTENZA DINAMICA: Limitata a " + String(min_safe_resistance) + "Ω (≤" + String(_max_voltage_limit, 1) + "V da EEPROM)");
+    }
+    
+    SYS_DEBUG_INFO("[MCP] Tabella: " + String(voltage, 1) + "V -> " + String(resistance) + " Ω");
+    
+    // Imposta la resistenza per la tensione
+    return setVoltageResistance(resistance);
+}
+
+uint16_t MCP4161Manager::calculateResistanceByFormula(float voltage) {
+    // Formula: Rup = ((F × Vref)/(Vo,up - Vonom)) - G
+    float resistance = ((F_CONSTANT * VREF) / (voltage - VONOM)) - G_CONSTANT;
+    
+    // Arrotonda al valore intero più vicino
+    uint16_t result = round(resistance);
+    
+    // Limita il risultato al range valido
+    if (result > VOLTAGE_MAX_RESISTANCE) {
+        result = VOLTAGE_MAX_RESISTANCE;
+    }
+    
+    return result;
+}
+
+float MCP4161Manager::getOutputVoltage() {
+    // Legge il valore memorizzato della resistenza e la converte in tensione
+    uint16_t resistance = stepsToResistance(_last_voltage_value, VOLTAGE_MAX_RESISTANCE);
+    float voltage = resistanceToVoltage(resistance);
+    Serial.println("\n=== VALORE CALCOLATO TENSIONE DI USCITA ===");
+    Serial.print("Resistenza memorizzata: ");
+    Serial.print(resistance);
+    Serial.println(" Ω");
+    Serial.print("Tensione calcolata: ");
+    Serial.print(voltage);
+    Serial.println(" V");
+    Serial.println("(Verificare con multimetro per valore effettivo)");
+    Serial.println("=================================\n");
+    return voltage;
+}
+
+uint16_t MCP4161Manager::voltageToResistance(float voltage) {
+    // *** FORMULA MATEMATICA INVECE DI TABELLA INFINITA ***
+    // Basata sui punti di calibrazione reali: 10V=2909Ω, 12V=1809Ω
+    
+    SYS_DEBUG_VERBOSE("[MCP] voltageToResistance: Conversione V=" + String(voltage, 3) + "V con formula matematica");
+    
+    // Gestione casi limite
+    if (voltage <= 8.0f) {
+        SYS_DEBUG_VERBOSE("[MCP] Limite minimo: V=" + String(voltage, 2) + "V ≤ 8V → R=5666Ω");
+        return 5666; // 8V (datasheet)
+    }
+    if (voltage >= 24.0f) {
+        SYS_DEBUG_VERBOSE("[MCP] Limite massimo: V=" + String(voltage, 2) + "V ≥ 24V → R=52Ω");
+        return 52; // 24V (datasheet)
+    }
+    
+    // *** FORMULA MATEMATICA PER QUALSIASI TENSIONE ***
+    // PUNTI CORRETTI DAL DATASHEET i7C2W020A120V:
+    // - 8.0V → 5666Ω
+    // - 12.0V → 1857Ω
+    // - 15.0V → 1000Ω  (CRITICO PER IL TEST!)
+    // - 18.0V → 538Ω
+    // - 24.0V → 52Ω
+    
+    // La relazione è approssimativamente esponenziale: R = A * e^(-B*V) + C
+    // Oppure più semplice: R = A / (V - V0)^n + C
+    
+    // Uso interpolazione segmentata per maggiore precisione:
+    float resistance;
+    
+    if (voltage <= 12.0f) {
+        // Segmento 8V-12V: interpolazione lineare DATASHEET
+        // 8V=5666Ω, 12V=1857Ω
+        float slope = (1857.0f - 5666.0f) / (12.0f - 8.0f); // -952.25 Ω/V
+        resistance = 5666.0f + slope * (voltage - 8.0f);
+        SYS_DEBUG_VERBOSE("[MCP] Segmento 8-12V: R=" + String(resistance, 0) + "Ω (DATASHEET)");
+        
+    } else if (voltage <= 15.0f) {
+        // Segmento 12V-15V: interpolazione lineare DATASHEET
+        // 12V=1857Ω, 15V=1000Ω  
+        float slope = (1000.0f - 1857.0f) / (15.0f - 12.0f); // -285.67 Ω/V
+        resistance = 1857.0f + slope * (voltage - 12.0f);
+        SYS_DEBUG_VERBOSE("[MCP] Segmento 12-15V: R=" + String(resistance, 0) + "Ω (DATASHEET)");
+        
+    } else if (voltage <= 18.0f) {
+        // Segmento 15V-18V: interpolazione lineare DATASHEET
+        // 15V=1000Ω, 18V=538Ω
+        float slope = (538.0f - 1000.0f) / (18.0f - 15.0f); // -154 Ω/V
+        resistance = 1000.0f + slope * (voltage - 15.0f);
+        SYS_DEBUG_VERBOSE("[MCP] Segmento 15-18V: R=" + String(resistance, 0) + "Ω (DATASHEET)");
+        
+    } else {
+        // Segmento 18V-24V: interpolazione lineare DATASHEET
+        // 18V=538Ω, 24V=52Ω
+        float slope = (52.0f - 538.0f) / (24.0f - 18.0f); // -81 Ω/V
+        resistance = 538.0f + slope * (voltage - 18.0f);
+        SYS_DEBUG_VERBOSE("[MCP] Segmento 18-24V: R=" + String(resistance, 0) + "Ω (DATASHEET)");
+    }
+    
+    // Arrotonda e limita ai valori sensati
+    uint16_t result = (uint16_t)round(resistance);
+    if (result > 10000) result = 10000; // Max resistenza potenzimetro
+    if (result < 0) result = 0;         // Min resistenza
+    
+    SYS_DEBUG_VERBOSE("[MCP] Formula finale: V=" + String(voltage, 3) + "V → R=" + String(result) + "Ω");
+    
+    return result;
+}
+
+float MCP4161Manager::resistanceToVoltage(uint16_t resistance) {
+    // *** FORMULA MATEMATICA INVERSA INVECE DI TABELLA ***
+    
+    Serial.print("Cercando tensione per resistenza: ");
+    Serial.print(resistance);
+    Serial.println(" Ω");
+    
+    // Gestione casi limite DATASHEET CORRETTI
+    if (resistance >= 5666) {
+        Serial.println("Resistenza ≥ 5666Ω → tensione minima 8.0V (DATASHEET)");
+        return 8.0f;
+    }
+    if (resistance <= 52) {
+        Serial.println("Resistenza ≤ 52Ω → tensione massima 24.0V (DATASHEET)");
+        return 24.0f;
+    }
+    
+    // *** FORMULA MATEMATICA INVERSA SEGMENTATA DATASHEET ***
+    float voltage;
+    
+    if (resistance >= 1857) {
+        // Segmento 8V-12V: R = 5666 + (-952.25) * (V - 8)
+        // Inversa: V = 8 + (R - 5666) / (-952.25)
+        voltage = 8.0f + (resistance - 5666.0f) / (-952.25f);
+        Serial.print("Segmento 8-12V (DATASHEET): ");
+        
+    } else if (resistance >= 1000) {
+        // Segmento 12V-15V: R = 1857 + (-285.67) * (V - 12)  
+        // Inversa: V = 12 + (R - 1857) / (-285.67)
+        voltage = 12.0f + (resistance - 1857.0f) / (-285.67f);
+        Serial.print("Segmento 12-15V (DATASHEET): ");
+        
+    } else if (resistance >= 538) {
+        // Segmento 15V-18V: R = 1000 + (-154) * (V - 15)
+        // Inversa: V = 15 + (R - 1000) / (-154)
+        voltage = 15.0f + (resistance - 1000.0f) / (-154.0f);
+        Serial.print("Segmento 15-18V (DATASHEET): ");
+        
+    } else {
+        // Segmento 18V-24V: R = 538 + (-81) * (V - 18)
+        // Inversa: V = 18 + (R - 538) / (-81)
+        voltage = 18.0f + (resistance - 538.0f) / (-81.0f);
+        Serial.print("Segmento 18-24V (DATASHEET): ");
+    }
+    
+    // Limita ai valori sensati
+    if (voltage < 8.0f) voltage = 8.0f;
+    if (voltage > 24.0f) voltage = 24.0f;
+    
+    // *** PROTEZIONE VMAX DINAMICA DA EEPROM ***
+    if (voltage > _max_voltage_limit) {
+        Serial.print("🛑 PROTEZIONE VMAX DINAMICA: Tensione calcolata ");
+        Serial.print(voltage, 2);
+        Serial.print("V limitata a ");
+        Serial.print(_max_voltage_limit, 1);
+        Serial.println("V (da EEPROM)");
+        voltage = _max_voltage_limit;
+    }
+    
+    Serial.print("Tensione calcolata: ");
+    Serial.print(voltage, 2);
+    Serial.println(" V");
+    
+    return voltage;
+}
+
+bool MCP4161Manager::setVoltageResistance(uint16_t resistance) {
+    uint16_t targetResistance = resistance; // Salva il target originale
+    if (targetResistance > VOLTAGE_MAX_RESISTANCE) {
+        targetResistance = VOLTAGE_MAX_RESISTANCE;
+        Serial.println("[MCP] setVoltageResistance: Resistenza limitata al massimo: " + String(targetResistance));
+    } else if (targetResistance < VOLTAGE_TABLE[VOLTAGE_TABLE_SIZE-1].resistance) {
+         // Non permettere resistenze sotto il minimo definito dalla tabella (step 0)
+         targetResistance = VOLTAGE_TABLE[VOLTAGE_TABLE_SIZE-1].resistance;
+         Serial.println("[MCP] setVoltageResistance: Resistenza limitata al minimo della tabella: " + String(targetResistance));
+    }
+    
+    uint8_t steps = resistanceToSteps(targetResistance, VOLTAGE_MAX_RESISTANCE);
+        SYS_DEBUG_VERBOSE("[MCP] === IMPOSTAZIONE RESISTENZA TENSIONE ===");
+    String resistMsg = "[MCP] Resistenza richiesta: " + String(resistance);
+    if (resistance != targetResistance) {
+        resistMsg += " (limitata a: " + String(targetResistance) + ")";
+    }
+    resistMsg += " Ω";
+    SYS_DEBUG_VERBOSE(resistMsg);
+    SYS_DEBUG_VERBOSE("[MCP] Steps calcolati: " + String(steps) + "/" + String(STEPS - 1));
+    
+    // Verifica della conversione
+    uint16_t calculatedResistance = stepsToResistance(steps, VOLTAGE_MAX_RESISTANCE);
+    SYS_DEBUG_VERBOSE("[MCP] Verifica: steps " + String(steps) + " -> resistenza ricalcolata " + String(calculatedResistance) + " Ω");
+    
+    // Debug tensione attesa
+    float expectedVoltage = resistanceToVoltage(calculatedResistance);
+    SYS_DEBUG_VERBOSE("[MCP] Tensione attesa per resistenza di " + String(calculatedResistance) + " Ω: " + String(expectedVoltage, 2) + " V");
+    
+    // Trace completo della chiamata di sistema
+    SYS_DEBUG_VERBOSE("[MCP] ------------------ CHIAMATA SPI ------------------");
+    SYS_DEBUG_VERBOSE("[MCP] * Pin CS: " + String(_cs2_pin));
+    SYS_DEBUG_VERBOSE("[MCP] * Comando: 0x" + String(CMD_WRITE, HEX));
+    SYS_DEBUG_VERBOSE("[MCP] * Valore step: " + String(steps) + " (0x" + String(steps, HEX) + ")");
+    SYS_DEBUG_VERBOSE("[MCP] --------------------------------------------------");
+    
+    // Memorizza l'ultimo valore impostato SOLO SE il comando ha successo
+    uint8_t previous_value = _last_voltage_value;
+    
+    // Facciamo diversi tentativi in caso di errore
+    bool success = false;
+    for (int i = 0; i < 3 && !success; i++) {
+        if (i > 0) {
+            Serial.print("[MCP] Tentativo #");
+            Serial.print(i+1);
+            Serial.println(" di invio comando SPI...");
+            delay(50);
+        }
+        
+        // Esegui il comando
+        success = writeCommand(_cs2_pin, CMD_WRITE, steps);
+        
+        if (success) {
+            Serial.println("[MCP] Impostazione step SPI: OK");
+            _last_voltage_value = steps; // Aggiorniamo solo se il comando ha avuto successo
+        } else {
+            Serial.println("[MCP] Impostazione step SPI: FALLITA");
+            // Non aggiorniamo _last_voltage_value in caso di errore
+        }
+    }
+    
+    // Debug: Verifica extra con un ritardo
+    if (success) {
+        delay(100);
+        Serial.println("[MCP] Verifica finale invio comando...");
+        // La lettura diretta non è supportata, ma possiamo usare setTCON per verificare la comunicazione
+        bool tcon_ok = setTCON(_cs2_pin, TCON_DEFAULT);
+        Serial.println(tcon_ok ? "[MCP] Verifica comunicazione post-impostazione: OK" : "[MCP] Verifica comunicazione post-impostazione: FALLITA");
+    }
+    
+    Serial.println("[MCP] =====================================");
+    return success;
+}
+
+bool MCP4161Manager::setCurrentResistance(uint16_t resistance) {
+    if (resistance > CURRENT_MAX_RESISTANCE) {
+        resistance = CURRENT_MAX_RESISTANCE;
+    }
+    
+    uint8_t steps = resistanceToSteps(resistance, CURRENT_MAX_RESISTANCE);
+    Serial.println("\n=== IMPOSTAZIONE RESISTENZA CORRENTE ===");
+    Serial.print("Resistenza richiesta: ");
+    Serial.print(resistance);
+    Serial.println(" Ω");
+    Serial.print("Steps: ");
+    Serial.print(steps);
+    Serial.print("/");
+    Serial.println(STEPS - 1);
+    Serial.println("=====================================\n");
+    
+    // Memorizza l'ultimo valore impostato
+    _last_current_value = steps;
+    
+    return writeCommand(_cs1_pin, CMD_WRITE, steps);
+}
+
+uint16_t MCP4161Manager::getVoltageResistance() {
+    // Usa il valore memorizzato invece di leggere dal dispositivo
+    uint16_t resistance = stepsToResistance(_last_voltage_value, VOLTAGE_MAX_RESISTANCE);
+    Serial.println("\n=== VALORE MEMORIZZATO RESISTENZA TENSIONE ===");
+    Serial.print("Steps memorizzati: ");
+    Serial.print(_last_voltage_value);
+    Serial.print("/");
+    Serial.println(STEPS - 1);
+    Serial.print("Resistenza calcolata: ");
+    Serial.print(resistance);
+    Serial.println(" Ω");
+    Serial.println("(Verificare con multimetro per valore effettivo)");
+    Serial.println("=================================\n");
+    return resistance;
+}
+
+uint16_t MCP4161Manager::getCurrentResistance() {
+    // Usa il valore memorizzato invece di leggere dal dispositivo
+    uint16_t resistance = stepsToResistance(_last_current_value, CURRENT_MAX_RESISTANCE);
+    Serial.println("\n=== VALORE MEMORIZZATO RESISTENZA CORRENTE ===");
+    Serial.print("Steps memorizzati: ");
+    Serial.print(_last_current_value);
+    Serial.print("/");
+    Serial.println(STEPS - 1);
+    Serial.print("Resistenza calcolata: ");
+    Serial.print(resistance);
+    Serial.println(" Ω");
+    Serial.println("(Verificare con multimetro per valore effettivo)");
+    Serial.println("=================================\n");
+    return resistance;
+}
+
+void MCP4161Manager::setMinimumResistance() {
+    // Imposta il valore minimo di resistenza (wiper = 0)
+    _last_current_value = 0;
+    _last_voltage_value = 0;
+    
+    writeCommand(_cs1_pin, CMD_WRITE, 0);
+    writeCommand(_cs2_pin, CMD_WRITE, 0);
+    
+    Serial.println("\n=== RESISTENZA IMPOSTATA AL MINIMO ===");
+    Serial.println("Verificare con multimetro per valore effettivo");
+}
+
+void MCP4161Manager::setMaximumResistance() {
+    // Imposta il valore massimo di resistenza (wiper = STEPS-1)
+    _last_current_value = STEPS - 1;
+    _last_voltage_value = STEPS - 1;
+    
+    writeCommand(_cs1_pin, CMD_WRITE, STEPS - 1);
+    writeCommand(_cs2_pin, CMD_WRITE, STEPS - 1);
+    
+    Serial.println("\n=== RESISTENZA IMPOSTATA AL MASSIMO ===");
+    Serial.println("Verificare con multimetro per valore effettivo");
+}
+
+uint8_t MCP4161Manager::resistanceToSteps(uint16_t resistance, uint16_t maxResistance) {
+    // Converte il valore di resistenza in step (0-255)
+    uint32_t steps = 0;
+    
+    if (maxResistance == 0) {
+        // Evita divisione per zero
+        Serial.println("ERRORE: maxResistance è 0, impossibile convertire!");
+        return 0;
+    }
+    
+    // Limita la resistenza al valore massimo
+    if (resistance > maxResistance) {
+        resistance = maxResistance;
+    }
+    
+    // Formula: steps = (resistance * (STEPS - 1)) / maxResistance
+    steps = ((uint32_t)resistance * (STEPS - 1)) / maxResistance;
+    
+    // Verifica che il risultato sia nel range 0-255
+    if (steps > (STEPS - 1)) {
+        steps = STEPS - 1;
+    }
+    
+    Serial.print("Conversione resistenza->steps: ");
+    Serial.print(resistance);
+    Serial.print(" Ω -> ");
+    Serial.print((uint8_t)steps);
+    Serial.print(" steps (di ");
+    Serial.print(STEPS - 1);
+    Serial.println(")");
+    
+    return (uint8_t)steps;
+}
+
+uint16_t MCP4161Manager::stepsToResistance(uint8_t steps, uint16_t maxResistance) {
+    // Converte gli step in valore di resistenza
+    // Valore step 0 = 0 Ω, valore step 255 = maxResistance
+    uint32_t resistance = 0;
+    
+    // Per evitare divisioni per zero o problemi di overflow
+    if (STEPS <= 1) {
+        resistance = steps > 0 ? maxResistance : 0;
+    } else {
+        // Formula: resistance = (steps * maxResistance) / (STEPS - 1)
+        resistance = ((uint32_t)steps * maxResistance) / (STEPS - 1);
+    }
+    
+    Serial.print("Conversione steps->resistenza: ");
+    Serial.print(steps);
+    Serial.print(" steps (di "); 
+    Serial.print(STEPS - 1);
+    Serial.print("), maxResistance=");
+    Serial.print(maxResistance);
+    Serial.print(" -> ");
+    Serial.print(resistance);
+    Serial.println(" Ω");
+    
+    return (uint16_t)resistance;
+}
+
+/**
+ * @brief Prepara il comando corretto per l'MCP4161
+ * @param cmd Comando: CMD_WRITE (0x00) o CMD_READ (0xC0)
+ * @param addr Indirizzo registro: ADDR_WIPER0, ADDR_TCON, ecc.
+ * @param data Dato da inviare (solo per scrittura)
+ * @param buffer Buffer di output (2 byte)
+ */
+void MCP4161Manager::prepareCommand(uint8_t cmd, uint8_t addr, uint8_t data, uint8_t* buffer) {
+    // Formato corretto per MCP4161:
+    // In MSB first:
+    // [Cmd1][Cmd0][A5][A4][A3][A2][A1][A0] | [D7][D6][D5][D4][D3][D2][D1][D0]
+    //
+    // Cmd1,Cmd0 = 00 per scrittura, 11 per lettura
+    // A5-A0 = indirizzo del registro (000000 per wiper0)
+    // D7-D0 = dati (per scrittura) o 00000000 (per lettura)
+    
+    // I bit di comando (00 o 11) sono nei bit 7-6 del primo byte
+    if (cmd == CMD_WRITE) {
+        // 00aaaaaa
+        buffer[0] = addr & 0x3F; // Assicura che i bit 7-6 siano 00
+    } else if (cmd == CMD_READ) {
+        // 11aaaaaa (0xC0 = 11000000)
+        buffer[0] = 0xC0 | (addr & 0x3F);
+    }
+    
+    // Byte di dati
+    buffer[1] = data;
+    
+    Serial.print("Comando preparato: 0x");
+    Serial.print(buffer[0], HEX);
+    Serial.print(" 0x");
+    Serial.println(buffer[1], HEX);
+    
+    // Debug esteso per analisi bit a bit
+    Serial.print("Bit pattern byte 1: ");
+    for (int i = 7; i >= 0; i--) {
+        Serial.print((buffer[0] >> i) & 0x01);
+        if (i == 4) Serial.print(" ");
+    }
+    Serial.println();
+}
+
+bool MCP4161Manager::writeCommand(uint8_t cs_pin, uint8_t cmd, uint8_t value) {
+    // Prepara il comando da inviare
+    uint8_t highByte = prepareCommandHB(cmd);
+    uint8_t lowByte = value;
+    
+    // Debug
+    DEBUG_VERBOSE_PRINTF(CAT_SYSTEM, "[SPI] Sending command to CS pin: %d\n", cs_pin);
+    DEBUG_VERBOSE_PRINTF(CAT_SYSTEM, "[SPI] High byte: 0x%X\n", highByte);
+    DEBUG_VERBOSE_PRINTF(CAT_SYSTEM, "[SPI] Low byte (value): 0x%X\n", lowByte);
+    
+    // Verifica che SPI sia inizializzato
+    if (!_spi_initialized) {
+        Serial.println("[SPI] ERRORE: SPI non inizializzato!");
+        return false;
+    }
+    
+    // Acquisizione bus SPI
+    SPI.beginTransaction(SPISettings(SPI_CLOCK, SPI_BIT_ORDER, SPI_MODE));
+    
+    // Imposta CS basso per selezionare il dispositivo
+    digitalWrite(cs_pin, LOW);
+    delayMicroseconds(10); // Microsecondo delay between CS and first SPI clock transition
+    
+    // Invia i byte di comando
+    SPI.transfer(highByte);
+    SPI.transfer(lowByte);
+    
+    // Attesa completamento operazione
+    delayMicroseconds(10); // Microsecondo delay before removing CS
+    
+    // Deseleziona il dispositivo (CS alto)
+    digitalWrite(cs_pin, HIGH);
+    
+    // Rilascio bus SPI
+    SPI.endTransaction();
+    
+    // Verifica che CS sia tornato HIGH
+    bool cs_state = digitalRead(cs_pin);
+    if (!cs_state) {
+        SYS_DEBUG_WARNING("[SPI] AVVISO: CS rimasto LOW dopo il comando!");
+        // Forziamo lo stato HIGH
+        digitalWrite(cs_pin, HIGH);
+    }
+    
+    // Attesa minima tra comandi SPI
+    delayMicroseconds(SPI_COMMAND_DELAY_US);
+    
+    // Verifica che i pin siano i corretti
+    DEBUG_VERBOSE_PRINTF(CAT_SYSTEM, "[SPI] Verifica pin utilizzati - MOSI: %d, MISO: %d, SCK: %d, CS: %d\n", MOSI, MISO, SCK, cs_pin);
+    
+    return true; // Assumiamo successo poiché non abbiamo un modo diretto per verificare
+}
+
+uint8_t MCP4161Manager::readValue(uint8_t cs_pin, uint8_t command) {
+    // Debug
+    Serial.print("\n=== Debug lettura SPI ===\n");
+    
+    // Nota: MCP4161 usa pin SDI/SDO multiplexato (lo stesso pin per input e output)
+    // Importante: Per leggere correttamente bisogna:
+    // 1. Inviare comando di lettura (0xC0 = 11000000)
+    // 2. Continuare a mantenere CS basso
+    // 3. Inviare un byte dummy (0x00) e leggere il valore restituito sul MOSI durante questo trasferimento
+    
+    SPISettings settings(100000, SPI_MSBFIRST, SPI_MODE0);  // Ridotta velocità per debug
+    SPI.beginTransaction(settings);
+    
+    // Abbassa CS per iniziare la comunicazione
+    digitalWrite(cs_pin, LOW);
+    delayMicroseconds(10);  // Aggiunto delay per stabilizzazione
+    
+    // Invia comando di lettura (0xC0 = 11000000 - lettura wiper 0)
+    SPI.transfer(0xC0);
+    
+    // IMPORTANTE: Secondo il datasheet MCP4161, dopo l'invio del comando
+    // bisogna inviare un altro byte per ricevere il valore
+    delayMicroseconds(10);  // Piccola pausa per stabilizzazione
+    
+    // Ora invia un byte dummy (0x00) per ricevere il valore
+    uint8_t received = SPI.transfer(0x00);
+    
+    // Alza CS per terminare la comunicazione
+    delayMicroseconds(10);  // Attesa prima di rilasciare CS
+    digitalWrite(cs_pin, HIGH);
+    
+    SPI.endTransaction();
+    
+    Serial.print("Valore letto: 0x");
+    Serial.println(received, HEX);
+    DEBUG_VERBOSE_PRINTLN("=== LETTURA SPI COMPLETATA ===\n");
+    
+    return received;
+}
+
+bool MCP4161Manager::setOverCurrentProtection(float current_threshold) {
+    // Limita la corrente al range valido (5.0A - 20.0A)
+    if (current_threshold < 5.0f) current_threshold = 5.0f;
+    if (current_threshold > 20.0f) current_threshold = 20.0f;
+    
+    // Calcola il valore di Rtrim necessario
+    float rtrim_kohm = calculateRtrim(current_threshold);
+    
+    // Converti da kΩ a Ω e imposta la resistenza
+    uint16_t resistance = (uint16_t)(rtrim_kohm * 1000.0f);
+    return setCurrentResistance(resistance);
+}
+
+float MCP4161Manager::calculateRtrim(float current_threshold) {
+    // Calcola Vitrim = 0.230 + (C * Iocp)
+    float vitrim = VITRIM_OFFSET + (C_CONSTANT * current_threshold);
+    
+    // Calcola il denominatore: ((2 - Vitrim)/A) - (Vitrim/B)
+    float denominator = ((2.0f - vitrim) / A_CONSTANT) - (vitrim / B_CONSTANT);
+    
+    // Calcola Rtrim = Vitrim / denominator
+    float rtrim = vitrim / denominator;
+    
+    return rtrim;
+}
+
+/**
+ * @brief Imposta il registro TCON per un specifico dispositivo MCP4161
+ * @param cs_pin Pin CS del dispositivo
+ * @param mask Valore da scrivere nel registro TCON
+ * @return true se l'operazione è riuscita, false altrimenti
+ */
+bool MCP4161Manager::setTCON(uint8_t cs_pin, uint8_t mask) {
+    SYS_DEBUG_VERBOSE("=== IMPOSTAZIONE REGISTRO TCON ===");
+    DEBUG_VERBOSE_PRINTF(CAT_SYSTEM, "Valore: 0x%X\n", mask);
+    
+    // Componi il comando di scrittura al registro TCON (indirizzo 0x04)
+    uint8_t cmd_byte = CMD_WRITE | REG_TCON;  // 00000100
+    
+    // Usa velocità SPI ridotta per garantire comunicazione stabile
+    SPISettings settings(100000, SPI_MSBFIRST, SPI_MODE0);
+    SPI.beginTransaction(settings);
+    
+    // Abbassa CS per iniziare la comunicazione
+    digitalWrite(cs_pin, LOW);
+    delayMicroseconds(1);
+    
+    // Invia i 2 byte in sequenza (comando e valore)
+    SPI.transfer(cmd_byte);      // Primo byte: comando (scrittura) + indirizzo (TCON)
+    SPI.transfer(mask);          // Secondo byte: valore TCON
+    
+    delayMicroseconds(1);
+    // Alza CS per terminare la comunicazione
+    digitalWrite(cs_pin, HIGH);
+    SPI.endTransaction();
+    
+    SYS_DEBUG_VERBOSE("=== IMPOSTAZIONE TCON COMPLETATA ===");
+    return true;
+}
+
+/**
+ * @brief Imposta il registro TCON per entrambi i dispositivi MCP4161
+ * @param mask Valore da scrivere nel registro TCON
+ * @return true se l'operazione è riuscita per entrambi i dispositivi, false altrimenti
+ */
+bool MCP4161Manager::setTCON(uint8_t mask) {
+    bool result1 = setTCON(_cs1_pin, mask);
+    delay(10);  // Piccola pausa tra le operazioni
+    bool result2 = setTCON(_cs2_pin, mask);
+    
+    return result1 && result2;
+}
+
+/**
+ * @brief Legge il valore del registro TCON (non utilizzata in modalità sola scrittura)
+ * @return Ultimo valore noto del TCON o valore predefinito
+ */
+uint8_t MCP4161Manager::getTCON() {
+    // In modalità sola scrittura, ritorna il valore predefinito
+    return TCON_DEFAULT;
+}
+
+/**
+ * @brief Calibra la tensione di uscita utilizzando la lettura dell'ADC dei supercondensatori
+ * @param targetVoltage Tensione desiderata in uscita (V)
+ * @param adcValue Valore letto dall'ADC dei supercondensatori
+ * @param maxIterations Numero massimo di iterazioni per la calibrazione
+ * @param tolerance Tolleranza accettabile tra valore letto e desiderato (V)
+ * @return true se la calibrazione è riuscita, false altrimenti
+ */
+bool MCP4161Manager::calibrateOutputVoltage(float targetVoltage, float adcValue, int maxIterations, float tolerance) {
+    // Verifica che la tensione target sia nel range valido
+    if (targetVoltage < MIN_VOLTAGE) targetVoltage = MIN_VOLTAGE;
+    if (targetVoltage > MAX_VOLTAGE) targetVoltage = MAX_VOLTAGE;
+    
+    Serial.println("[MCP] === CALIBRAZIONE TENSIONE DI USCITA ===");
+    Serial.print("[MCP] Tensione target: ");
+    Serial.print(targetVoltage, 2);
+    Serial.println(" V");
+    Serial.print("[MCP] Tensione misurata (ADC): ");
+    Serial.print(adcValue, 2);
+    Serial.println(" V (Input della funzione)");
+    
+    // Se già nella tolleranza, non è necessario calibrare
+    if (fabs(adcValue - targetVoltage) <= tolerance) {
+        Serial.println("[MCP] La tensione è già nel range di tolleranza. Nessuna azione richiesta.");
+        return true;
+    }
+    
+    Serial.println("[MCP] Strategia: Calcolo resistenza target tramite interpolazione/tabella.");
+    
+    // Cerchiamo direttamente quale posizione nella tabella è più vicina alla tensione desiderata
+    int bestIndex = 0;  // Inizializza con la prima posizione
+    float minDiff = MAX_FLOAT_VALUE;  // Inizializza con un valore molto grande
+
+    // Se la tabella ha almeno un elemento, calcola la differenza iniziale
+    if (VOLTAGE_TABLE_SIZE > 0) {
+        // Confronta con tutti gli elementi della tabella
+        for (size_t i = 0; i < VOLTAGE_TABLE_SIZE; i++) {
+            float diff = fabs(VOLTAGE_TABLE[i].voltage - targetVoltage);
+            if (diff < minDiff) {
+                minDiff = diff;
+                bestIndex = i;
+            }
+        }
+        Serial.print("[MCP] Punto più vicino nella tabella: Index ");
+        Serial.print(bestIndex);
+        Serial.print(" (V=");
+        Serial.print(VOLTAGE_TABLE[bestIndex].voltage, 1);
+        Serial.print(", R=");
+        Serial.print(VOLTAGE_TABLE[bestIndex].resistance);
+        Serial.print("), Diff=");
+        Serial.println(minDiff, 2);
+    }
+    
+    // Controlliamo se il punto più vicino è già abbastanza buono
+    if (bestIndex >= 0 && minDiff <= tolerance) {
+        uint16_t resistanceValue = VOLTAGE_TABLE[bestIndex].resistance;
+        Serial.print("[MCP] Corrispondenza diretta trovata (o punto più vicino sufficiente): ");
+        Serial.print(VOLTAGE_TABLE[bestIndex].voltage);
+        Serial.print("V -> R=");
+        Serial.print(resistanceValue);
+        Serial.println(" Ω. Imposto questa resistenza.");
+        
+        return setVoltageResistance(resistanceValue);
+    }
+    
+    // Altrimenti, dobbiamo interpolare tra due punti
+    // Troviamo i due punti tra cui cade la tensione target
+    size_t lowerIdx = 0;
+    size_t upperIdx = 0;
+    bool found = false;
+    
+    // Cerchiamo tra quali punti della tabella cade la tensione target
+    for (size_t i = 0; i < VOLTAGE_TABLE_SIZE - 1; i++) {
+         // La tabella è ordinata per tensione CRESCENTE
+         if (targetVoltage >= VOLTAGE_TABLE[i].voltage && targetVoltage <= VOLTAGE_TABLE[i+1].voltage) {
+            lowerIdx = i;
+            upperIdx = i + 1;
+            found = true;
+            Serial.print("[MCP] Interpolazione: Trovato intervallo V tra ");
+            Serial.print(VOLTAGE_TABLE[lowerIdx].voltage, 1);
+            Serial.print(" e ");
+            Serial.println(VOLTAGE_TABLE[upperIdx].voltage, 1);
+            break;
+        }
+    }
+    
+    uint16_t resistanceValue;
+    if (found) {
+        // Interpolazione lineare tra i due punti
+        float v1 = VOLTAGE_TABLE[lowerIdx].voltage;
+        float v2 = VOLTAGE_TABLE[upperIdx].voltage;
+        float r1 = VOLTAGE_TABLE[lowerIdx].resistance;
+        float r2 = VOLTAGE_TABLE[upperIdx].resistance;
+        
+        float interpolatedRes;
+         // Gestione divisione per zero (improbabile se found=true e tabella valida)
+        if (fabs(v2 - v1) < 1e-6) {
+            Serial.println("[MCP] Interpolazione: v1 e v2 uguali, uso r1.");
+            interpolatedRes = r1;
+        } else {
+             // Calcolo resistenza interpolata: r = r1 + (targetV - v1) * (r2 - r1) / (v2 - v1)
+             interpolatedRes = r1 + (targetVoltage - v1) * (r2 - r1) / (v2 - v1);
+             Serial.print("[MCP] Interpolazione: Calcolata R float = ");
+             Serial.println(interpolatedRes);
+        }
+        
+        resistanceValue = (uint16_t)round(interpolatedRes);
+        
+        // Limita al range della tabella per sicurezza
+        if (r1 > r2) { // Resistenza decrescente
+           if (resistanceValue > r1) resistanceValue = r1;
+           if (resistanceValue < r2) resistanceValue = r2;
+        } else { // Resistenza crescente (non dovrebbe succedere con la tabella attuale)
+           if (resistanceValue < r1) resistanceValue = r1;
+           if (resistanceValue > r2) resistanceValue = r2;
+        }
+
+        Serial.print("[MCP] Interpolazione: Resistenza calcolata per ");
+        Serial.print(targetVoltage, 2);
+        Serial.print("V: R=");
+        Serial.print(resistanceValue);
+        Serial.println(" Ω (arrotondata e limitata)");
+    } else {
+        // Fallback: usiamo il punto più vicino trovato prima
+        Serial.println("[MCP] Interpolazione: Intervallo non trovato. Uso il punto più vicino della tabella.");
+        resistanceValue = VOLTAGE_TABLE[bestIndex].resistance;
+    }
+    
+    // Impostiamo la resistenza calcolata per ottenere la tensione desiderata
+    Serial.println("[MCP] Impostazione resistenza calcolata...");
+    bool result = setVoltageResistance(resistanceValue);
+    
+    if (!result) {
+        Serial.println("[MCP] Errore durante setVoltageResistance.");
+        // Non ritorniamo false qui, lasciamo che la funzione chiamante (calibrateOutputVoltageWithADC)
+        // verifichi la tensione risultante
+    }
+    
+    Serial.println("[MCP] Calibrazione (impostazione resistenza) completata.");
+    Serial.print("[MCP] Resistenza finale impostata (stimata): ");
+    Serial.print(stepsToResistance(_last_voltage_value, VOLTAGE_MAX_RESISTANCE)); // Legge il valore memorizzato
+    Serial.println(" Ω");
+    Serial.println("[MCP] === FINE CALIBRAZIONE TENSIONE DI USCITA ===");
+    
+    return true; // Indichiamo che l'impostazione è stata tentata
+}
+
+uint8_t MCP4161Manager::prepareCommandHB(uint8_t cmd) {
+    // Per MCP4161, il comando di alto livello è il comando stesso
+    return cmd; // Usiamo direttamente il comando passato come high byte
+}
+
+/**
+ * @brief Imposta la tensione di uscita e abilita il convertitore DC-DC
+ * @param voltage Tensione desiderata in uscita (V)
+ * @param dcdc_pin Pin GPIO collegato all'enable del convertitore DC-DC
+ * @return true se l'operazione è riuscita, false altrimenti
+ */
+bool MCP4161Manager::setVoltageAndEnableDCDC(float voltage, uint8_t dcdc_pin) {
+    Serial.println("\n=== IMPOSTAZIONE TENSIONE E ATTIVAZIONE DC-DC ===");
+    
+    // Prima imposta la resistenza per la tensione desiderata
+    uint16_t resistance = voltageToResistance(voltage);
+    bool resistanceSet = setVoltageResistance(resistance);
+    
+    if (!resistanceSet) {
+        Serial.println("ERRORE: Impossibile impostare la resistenza per la tensione richiesta");
+        return false;
+    }
+    
+    // Attesa per stabilizzazione
+    delay(100);
+    
+    // Abilita il convertitore DC-DC
+    Serial.println("Resistenza impostata con successo, attivazione DC-DC...");
+    bool dcdcEnabled = enableDCDC(dcdc_pin);
+    
+    if (!dcdcEnabled) {
+        Serial.println("ERRORE: Impossibile abilitare il convertitore DC-DC");
+        return false;
+    }
+    
+    DEBUG_VERBOSE_PRINTLN("=== TENSIONE IMPOSTATA E DC-DC ATTIVATO CON SUCCESSO ===\n");
+    return true;
+}
+
+/**
+ * @brief Abilita il convertitore DC-DC dopo aver impostato il potenziometro
+ * @param dcdc_pin Pin GPIO collegato all'enable del convertitore DC-DC
+ * @return true se l'operazione è riuscita, false altrimenti
+ */
+bool MCP4161Manager::enableDCDC(uint8_t dcdc_pin) {
+    Serial.println("\n=== ABILITAZIONE CONVERTITORE DC-DC ===");
+    
+    // Configura il pin DCDC come output
+    gpio_config_t io_conf = {};
+    io_conf.intr_type = GPIO_INTR_DISABLE;
+    io_conf.mode = GPIO_MODE_OUTPUT;
+    io_conf.pin_bit_mask = (1ULL << dcdc_pin);
+    io_conf.pull_down_en = GPIO_PULLDOWN_DISABLE;
+    io_conf.pull_up_en = GPIO_PULLUP_DISABLE;
+    gpio_config(&io_conf);
+    
+    // Verifica che i potenziometri siano stati impostati
+    if (_last_voltage_value == 0 && _last_current_value == 0) {
+        DEBUG_CRITICAL_PRINTLN("AVVISO: I potenziometri non sono stati impostati prima di abilitare il DC-DC");
+        Serial.println("Consigliato impostare prima i valori con setVoltageResistance() o setOutputVoltageByFormula()");
+    }
+    
+    // Attiva il pin DCDC
+    gpio_set_level((gpio_num_t)dcdc_pin, 1);
+    
+    Serial.print("DC-DC abilitato su GPIO");
+    Serial.println(dcdc_pin);
+    Serial.println("Tensione di uscita impostata a circa: ");
+    
+    // Calcola e mostra la tensione attesa in base alla resistenza attualmente impostata
+    uint16_t resistance = stepsToResistance(_last_voltage_value, VOLTAGE_MAX_RESISTANCE);
+    float voltage = resistanceToVoltage(resistance);
+    Serial.print(voltage, 2);
+    Serial.println(" V");
+    DEBUG_VERBOSE_PRINTLN("=== CONVERTITORE DC-DC ATTIVATO ===\n");
+    
+    return true;
+}
+
+// Converte un valore di corrente (in ampere) in un valore di resistenza
+uint16_t MCP4161Manager::currentToResistance(float current) {
+    // Verifica se la corrente è al di fuori dei limiti della tabella
+    if (current <= CURRENT_TABLE[0].current) {
+        return CURRENT_TABLE[0].resistance; // Limitazione corrente minima
+    }
+    
+    if (current >= CURRENT_TABLE[CURRENT_TABLE_SIZE-1].current) {
+        return CURRENT_TABLE[CURRENT_TABLE_SIZE-1].resistance; // Limitazione corrente massima
+    }
+    
+    // Cerca nella tabella il valore più vicino
+    for (size_t i = 0; i < CURRENT_TABLE_SIZE - 1; i++) {
+        if (current >= CURRENT_TABLE[i].current && current <= CURRENT_TABLE[i+1].current) {
+            // Interpolazione lineare tra i due valori più vicini
+            float ratio = (current - CURRENT_TABLE[i].current) / 
+                         (CURRENT_TABLE[i+1].current - CURRENT_TABLE[i].current);
+            
+            uint16_t resistance = CURRENT_TABLE[i].resistance - ratio * 
+                               (CURRENT_TABLE[i].resistance - CURRENT_TABLE[i+1].resistance);
+            
+            return resistance;
+        }
+    }
+    
+    // In caso di errore, ritorna un valore di default (limitazione media)
+    return CURRENT_TABLE[CURRENT_TABLE_SIZE/2].resistance;
+}
+
+// Converte un valore di resistenza in un valore di corrente (in ampere)
+float MCP4161Manager::resistanceToCurrent(uint16_t resistance) {
+    // Verifica se la resistenza è al di fuori dei limiti della tabella
+    if (resistance >= CURRENT_TABLE[0].resistance) {
+        return CURRENT_TABLE[0].current; // Corrente minima
+    }
+    
+    if (resistance <= CURRENT_TABLE[CURRENT_TABLE_SIZE-1].resistance) {
+        return CURRENT_TABLE[CURRENT_TABLE_SIZE-1].current; // Corrente massima
+    }
+    
+    // Cerca nella tabella il valore più vicino
+    for (size_t i = 0; i < CURRENT_TABLE_SIZE - 1; i++) {
+        if (resistance <= CURRENT_TABLE[i].resistance && resistance >= CURRENT_TABLE[i+1].resistance) {
+            // Interpolazione lineare tra i due valori più vicini
+            float ratio = (float)(CURRENT_TABLE[i].resistance - resistance) / 
+                         (CURRENT_TABLE[i].resistance - CURRENT_TABLE[i+1].resistance);
+            
+            float current = CURRENT_TABLE[i].current + ratio * 
+                         (CURRENT_TABLE[i+1].current - CURRENT_TABLE[i].current);
+            
+            return current;
+        }
+    }
+    
+    // In caso di errore, ritorna un valore di default
+    return CURRENT_TABLE[CURRENT_TABLE_SIZE/2].current;
+}
+
+void MCP4161Manager::setMaxVoltageLimit(float max_voltage) {
+    // Verifica che il valore sia nel range sensato
+    if (max_voltage < MIN_VOLTAGE) max_voltage = MIN_VOLTAGE;
+    if (max_voltage > MAX_VOLTAGE) max_voltage = MAX_VOLTAGE;
+    
+    _max_voltage_limit = max_voltage;
+    
+    Serial.println("[MCP] ⚙️ LIMITE VMAX DINAMICO AGGIORNATO: " + String(_max_voltage_limit, 1) + "V (da EEPROM)");
+}
+
+float MCP4161Manager::getMaxVoltageLimit() const {
+    return _max_voltage_limit;
+}

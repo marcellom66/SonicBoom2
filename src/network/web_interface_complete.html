@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SonicBoom</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1a1a1a; color: white; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { color: #4CAF50; margin: 0; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: #333; padding: 20px; border-radius: 8px; border: 1px solid #555; }
+        .card h3 { margin: 0 0 15px 0; color: #4CAF50; }
+        .reading { display: flex; justify-content: space-between; margin: 10px 0; padding: 8px; background: #444; border-radius: 4px; }
+        .value { font-weight: bold; color: #4CAF50; }
+        .loading { color: #888; }
+        .error { color: #ff6b6b; }
+        .status { text-align: center; margin: 20px 0; padding: 10px; background: #333; border-radius: 4px; }
+        .connected { background: #2d5a2d; }
+        .disconnected { background: #5a2d2d; }
+        
+        /* Stili per la riga di stato caricamento */
+        .charger-status {
+            background: linear-gradient(135deg, #2d4a5a, #1e3a4a);
+            border: 2px solid #4CAF50;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .charger-status::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(76, 175, 80, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .charger-status.charging::before {
+            animation: shimmer 1.5s infinite;
+        }
+        
+        .charger-status.standby::before {
+            animation: none;
+        }
+        
+        .charger-status.error {
+            border-color: #ff6b6b;
+            background: linear-gradient(135deg, #5a2d2d, #4a1e1e);
+        }
+        
+        .charger-status.error::before {
+            background: linear-gradient(90deg, transparent, rgba(255, 107, 107, 0.1), transparent);
+            animation: shimmer 0.8s infinite;
+        }
+        
+        .charger-main-text {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .charger-details {
+            font-size: 1rem;
+            color: #ccc;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .charger-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: #444;
+            border-radius: 3px;
+            margin: 0 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #66BB6A);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ SonicBoom <span style="font-size:0.8rem; color: #ccc;">v2.1</span></h1>
+            <p>Sistema di Accumulo Energia</p>
+        </div>
+        
+        <!-- RIGA STATO CARICAMENTO - Simile al Display LCD -->
+        <div class="charger-status" id="charger-status">
+            <div class="charger-main-text" id="charger-main-text">
+                🔄 Inizializzazione sistema...
+            </div>
+            <div class="charger-details" id="charger-details">
+                Connessione al sistema di ricarica in corso
+            </div>
+            <div class="charger-progress" id="charger-progress" style="display: none;">
+                <span id="progress-voltage">--V</span>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <span id="progress-target">--V</span>
+            </div>
+        </div>
+        
+        <div class="status" id="connection-status">
+            <span id="status-text">Connessione in corso...</span>
+        </div>
+        
+        <div class="grid">
+            <!-- Tensioni -->
+            <div class="card">
+                <h3>🔋 Tensioni</h3>
+                <div class="reading">
+                    <span>Batteria:</span>
+                    <span class="value loading" id="battery-voltage">--</span>
+                </div>
+                <div class="reading">
+                    <span>Solare:</span>
+                    <span class="value loading" id="solar-voltage">--</span>
+                </div>
+                <div class="reading">
+                    <span>Supercap:</span>
+                    <span class="value loading" id="supercap-voltage">--</span>
+                </div>
+            </div>
+            
+            <!-- Corrente -->
+            <div class="card">
+                <h3>⚡ Corrente</h3>
+                <div class="reading">
+                    <span>Corrente:</span>
+                    <span class="value loading" id="current">--</span>
+                </div>
+            </div>
+            
+            <!-- Temperature -->
+            <div class="card">
+                <h3>🌡️ Temperature</h3>
+                <div class="reading">
+                    <span>DCDC TEMP:</span>
+                    <span class="value loading" id="temp1">--</span>
+                </div>
+                <div class="reading">
+                    <span>DIODE TEMP:</span>
+                    <span class="value loading" id="temp2">--</span>
+                </div>
+                <div class="reading">
+                    <span>RESISTOR TEMP:</span>
+                    <span class="value loading" id="temp3">--</span>
+                </div>
+            </div>
+            
+            <!-- Info Sistema -->
+            <div class="card">
+                <h3>ℹ️ Sistema</h3>
+                <div class="reading">
+                    <span>Ultimo aggiornamento:</span>
+                    <span class="value" id="last-update">--</span>
+                </div>
+                <div class="reading">
+                    <span>Stato:</span>
+                    <span class="value" id="system-status">Attivo</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('🚀 SonicBoom JavaScript inizializzato');
+        
+        const statusEl = document.getElementById('charger-status');
+        const mainTextEl = document.getElementById('charger-main-text');
+        const detailsEl = document.getElementById('charger-details');
+        const progressEl = document.getElementById('charger-progress');
+        const progressFillEl = document.getElementById('progress-fill');
+        const progressVoltageEl = document.getElementById('progress-voltage');
+        const progressTargetEl = document.getElementById('progress-target');
+        
+        let lastDataTime = 0;
+        let consecutiveErrors = 0;
+        
+        function updateConnectionStatus(connected) {
+            const statusDiv = document.getElementById('connection-status');
+            const textEl = document.getElementById('status-text');
+            
+            if (connected) {
+                textEl.textContent = '✅ Connesso - Aggiornamento ogni 5 secondi';
+                statusDiv.className = 'status connected';
+                consecutiveErrors = 0;
+            } else {
+                consecutiveErrors++;
+                if (consecutiveErrors > 3) {
+                    textEl.textContent = `❌ Disconnesso - Tentativo ${consecutiveErrors}`;
+                } else {
+                    textEl.textContent = '🔄 Riconnessione in corso...';
+                }
+                statusDiv.className = 'status disconnected';
+            }
+        }
+        
+        function formatTimestamp(timestamp) {
+            if (!timestamp) return '--';
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffSec = Math.floor(diffMs / 1000);
+            
+            if (diffSec < 60) return `${diffSec}s fa`;
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m fa`;
+            return date.toLocaleTimeString();
+        }
+        
+        function updateSensorValues() {
+            console.log('📡 Richiesta dati sensori...');
+            
+            // Richiesta parallela di entrambi gli endpoint
+            Promise.all([
+                fetch('/api/sensors').then(r => r.json()),
+                fetch('/api/charger/status').then(r => r.json())
+            ])
+            .then(([sensorData, chargerData]) => {
+                console.log('📊 Dati ricevuti:', { sensorData, chargerData });
+                
+                // Aggiorna sensori di base
+                if (sensorData.adc && sensorData.adc.length >= 5) {
+                    document.getElementById('battery-voltage').textContent = 
+                        sensorData.adc[0] ? sensorData.adc[0].toFixed(1) + 'V' : '--';
+                    document.getElementById('solar-voltage').textContent = 
+                        sensorData.adc[2] ? sensorData.adc[2].toFixed(1) + 'V' : '--';
+                    document.getElementById('supercap-voltage').textContent = 
+                        sensorData.adc[3] ? (sensorData.adc[3] * 1.0189).toFixed(1) + 'V' : '--';  // Calibrazione per allineamento con multimetro
+                }
+                
+                // Aggiorna temperature
+                if (sensorData.temperatures && sensorData.temperatures.length >= 3) {
+                    document.getElementById('temp1').textContent = 
+                        sensorData.temperatures[0] ? sensorData.temperatures[0].toFixed(1) + '°C' : '--';
+                    document.getElementById('temp2').textContent = 
+                        sensorData.temperatures[1] ? sensorData.temperatures[1].toFixed(1) + '°C' : '--';
+                    document.getElementById('temp3').textContent = 
+                        sensorData.temperatures[2] ? sensorData.temperatures[2].toFixed(1) + '°C' : '--';
+                }
+                
+                // Aggiorna dati caricatore se disponibili
+                if (chargerData.enabled) {
+                    document.getElementById('current').textContent = 
+                        chargerData.charge_current ? chargerData.charge_current.toFixed(1) + 'A' : '0.0A';
+                    
+                    // Aggiorna status caricatore
+                    updateChargerStatus(chargerData);
+                } else {
+                    document.getElementById('current').textContent = '--';
+                    updateChargerStatus({ enabled: false, error: 'Sistema non disponibile' });
+                }
+                
+                // Timestamp
+                document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+                updateConnectionStatus(true);
+                
+            })
+            .catch(error => {
+                console.error('❌ Errore richiesta dati:', error);
+                updateConnectionStatus(false);
+                
+                // Mantieni valori precedenti ma indica errore
+                const elements = ['battery-voltage', 'solar-voltage', 'supercap-voltage', 'current', 'temp1', 'temp2', 'temp3'];
+                elements.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el.textContent === '--' || el.textContent === '') {
+                        el.textContent = 'ERR';
+                        el.className = 'value error';
+                    }
+                });
+            });
+        }
+        
+        function updateChargerStatus(chargerData) {
+            if (!chargerData.enabled) {
+                statusEl.className = 'charger-status error';
+                mainTextEl.textContent = '❌ Sistema di ricarica non disponibile';
+                detailsEl.textContent = chargerData.error || 'Errore sconosciuto';
+                progressEl.style.display = 'none';
+                return;
+            }
+            
+            // Stato normale
+            const state = chargerData.state || 'Sconosciuto';
+            const voltage = (chargerData.supercap_voltage || 0) * 1.0189;  // Calibrazione per allineamento con multimetro
+            const targetVoltage = chargerData.target_voltage || 14.5;
+            const current = chargerData.charge_current || 0;
+            
+            // Calcola progresso
+            const progress = Math.min((voltage / targetVoltage) * 100, 100);
+            
+            // Aggiorna classe CSS based su stato
+            if (state.toLowerCase().includes('charg') || current > 0.1) {
+                statusEl.className = 'charger-status charging';
+                mainTextEl.textContent = '⚡ Carica in corso';
+                detailsEl.textContent = `${state} - ${current.toFixed(1)}A`;
+            } else if (state.toLowerCase().includes('maint')) {
+                statusEl.className = 'charger-status standby';
+                mainTextEl.textContent = '💤 Mantenimento';
+                detailsEl.textContent = `${state} - Attesa naturale`;
+            } else {
+                statusEl.className = 'charger-status standby';
+                mainTextEl.textContent = '🔄 ' + state;
+                detailsEl.textContent = chargerData.details || 'Sistema pronto';
+            }
+            
+            // Mostra barra progresso
+            progressEl.style.display = 'flex';
+            progressVoltageEl.textContent = voltage.toFixed(1) + 'V';
+            progressTargetEl.textContent = targetVoltage.toFixed(1) + 'V';
+            progressFillEl.style.width = progress.toFixed(1) + '%';
+        }
+        
+        // Test iniziale API
+        function testAPI() {
+            console.log('🧪 Test iniziale API...');
+            updateSensorValues();
+        }
+        
+        // Avvio automatico
+        console.log('🚀 Avvio polling dati ogni 5 secondi...');
+        testAPI(); // Test immediato
+        setInterval(updateSensorValues, 5000); // Aggiornamento ogni 5 secondi
+        
+        // Footer di stato
+        let footer = document.querySelector('.footer');
+        if (!footer) {
+            footer = document.createElement('div');
+            footer.className = 'footer';
+            footer.style.cssText = 'position: fixed; bottom: 0; left: 0; right: 0; background: #1a1a1a; padding: 8px; text-align: center; font-size: 11px; color: #666; border-top: 1px solid #333;';
+            document.body.appendChild(footer);
+        }
+        footer.innerHTML = 'SonicBoom v2.1 | ESP32-C6 | Polling: 5s | ';
+        footer.innerHTML += '<span style="color: #4CAF50;">[OK] JavaScript Attivo</span>';
+        
+        console.log('✅ SonicBoom JavaScript completamente caricato');
+    </script>
+</body>
+</html> 

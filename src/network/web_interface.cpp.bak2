@@ -1,0 +1,1392 @@
+/**
+ * web_interface.cpp
+ * Implementazione dell'interfaccia web unificata
+ */
+
+#include "web_interface.h"
+#include "storage_manager.h"
+#include "wifi_manager.h"
+#include "old_manager.h"
+#include "ota_manager.h"
+#include "../hardware/adc_manager.h"
+#include "../hardware/temp_sensor.h"
+#include "../hardware/gpio_manager.h"
+#include <WiFi.h>
+#include <functional>
+#include <ArduinoJson.h>
+
+// Server web
+WebServer webServer(80);
+DNSServer dnsServer;
+
+String lastMessage = "";  // Messaggio da mostrare nella pagina
+bool lastMessageIsError = false;  // Tipo di messaggio
+
+// Dichiarazioni di funzioni esterne definite in storage_manager.cpp
+extern String getGroupName();
+extern bool isDefaultGroup();
+
+// Dichiarazione di una variabile esterna
+extern TempSensor tempSensor;
+
+// Dichiarazioni anticipate delle funzioni
+String buildDashboardHTML();
+String buildDebugInfoHTML();
+
+// Dichiarazioni delle funzioni esterne da main.cpp per la calibrazione
+extern bool isAutoCalibrationEnabled();
+extern bool setAutoCalibration(bool enable);
+extern float getTargetVoltage();
+extern bool setTargetVoltage(float voltage);
+
+// Variabile per tracciare lo stato di accensione del sistema
+bool systemPowerState = false;
+
+// Forward declarations per funzioni di power management che sono definite in gpio_manager.cpp
+extern void setPowerSource(uint8_t source);
+extern bool isDCDCEnabled();
+extern bool isBatteryEnabled();
+extern bool isSolarEnabled();
+
+// Funzione per impostare lo stato di accensione
+void setSystemPower(bool powerOn) {
+    systemPowerState = powerOn;
+    Serial.print("Sistema ");
+    Serial.println(powerOn ? "ACCESO" : "SPENTO");
+    // Qui puoi aggiungere la logica per attivare/disattivare effettivamente il sistema
+}
+
+// Funzione per ottenere lo stato di accensione
+bool getSystemPowerState() {
+    return systemPowerState;
+}
+
+// Funzione di mapping da stringa a codice sorgente
+uint8_t sourceStringToCode(const String& source) {
+    if (source == "batteria") return 1;
+    if (source == "solare") return 2;
+    if (source == "rete" || source == "dcdc") return 3;
+    return 0; // Nessuna
+}
+
+// Stili CSS
+const char* styles = R"rawliteral(
+:root {
+    /* Tema scuro predefinito */
+    --primary-color: #60a5fa;
+    --secondary-color: #3b82f6;
+    --accent-color: #f59e0b;
+    --success-color: #22c55e;
+    --warning-color: #eab308;
+    --error-color: #ef4444;
+    --text-color: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --card-border: rgba(255,255,255,0.1);
+    --shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.header {
+    padding: 15px 0;
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 15px;
+}
+
+.logo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.logo h1 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    margin: 0;
+    color: var(--primary-color);
+}
+
+.tagline {
+    font-size: clamp(0.8rem, 3vw, 1rem);
+    color: var(--text-secondary);
+}
+
+.card {
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--card-border);
+}
+
+.card-title {
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
+    margin: 0 0 15px 0;
+    color: var(--primary-color);
+}
+
+.readings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.reading-item {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: transform 0.2s ease;
+}
+
+.reading-item:hover {
+    transform: translateY(-2px);
+    background-color: rgba(255,255,255,0.05);
+}
+
+.reading-icon {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+}
+
+.reading-label {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+}
+
+.reading-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--text-color);
+}
+
+.value-changed {
+    animation: pulse 0.3s ease-in-out;
+    color: var(--accent-color);
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.btn {
+    padding: 10px 15px;
+    border-radius: 6px;
+    border: 1px solid var(--card-border);
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex: 1;
+    min-width: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.btn:hover {
+    background-color: rgba(255,255,255,0.1);
+}
+
+.btn.active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-success {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.btn-danger {
+    background-color: var(--error-color);
+    color: white;
+}
+
+.btn-warning {
+    background-color: var(--warning-color);
+    color: black;
+}
+
+.control-group {
+    margin-bottom: 30px;
+    position: relative;
+    padding: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+}
+
+.control-group label {
+    display: block;
+    margin-bottom: 20px;
+    color: var(--text-color);
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.control-group .range-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    padding: 0 12px;
+}
+
+.control-group .range-value {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.control-group::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    height: 2px;
+    background: var(--card-border);
+    bottom: -1px;
+    border-radius: 2px;
+}
+
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background-color: rgba(255,255,255,0.1);
+    font-size: 0.9rem;
+}
+
+.status-ok {
+    background-color: rgba(34,197,94,0.2);
+    color: var(--success-color);
+}
+
+.footer {
+    text-align: center;
+    padding: 20px 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .readings-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    
+    .btn {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .readings-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .button-group {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 20px;
+    background: linear-gradient(to right, var(--primary-color) 0%, var(--primary-color) 50%, var(--card-bg) 50%, var(--card-bg) 100%);
+    outline: none;
+    margin: 15px 0;
+    position: relative;
+    cursor: pointer;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    background: var(--text-color);
+    border: 2px solid var(--primary-color);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    transition: all 0.2s ease;
+    position: relative;
+    z-index: 2;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+    background: var(--primary-color);
+    border-color: var(--text-color);
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+    transform: scale(0.95);
+}
+)rawliteral";
+
+// Script JavaScript per l'aggiornamento automatico dei dati e animazioni
+const char* script = R"rawliteral(
+// Funzione per aggiornare i valori dei sensori
+async function updateSensorValues() {
+    try {
+        const response = await fetch('/api/sensors');
+        if (!response.ok) {
+            throw new Error('Errore nel recupero dei dati dei sensori');
+        }
+        const data = await response.json();
+
+        console.log('Dati ricevuti:', data); // Debug
+
+        // Aggiorna i valori ADC - usa gli ID corretti
+        if (data.adc && Array.isArray(data.adc)) {
+            // Mappa gli indici ADC agli ID effettivi degli elementi HTML
+            const adcElementIds = [
+                'battery-voltage',   // Canale 0: Batteria
+                'current',           // Canale 1: Corrente
+                'solar-voltage',     // Canale 2: Pannello solare
+                'supercap-voltage',  // Canale 3: Supercondensatori
+                'key-voltage'        // Canale 4: Chiave
+            ];
+            
+            for (let i = 0; i < data.adc.length; i++) {
+                const elementId = adcElementIds[i];
+                if (!elementId) continue;
+                
+                const valueElement = document.getElementById(elementId);
+                if (valueElement) {
+                    const oldValue = parseFloat(valueElement.textContent);
+                    const newValue = data.adc[i];
+                    
+                    // Aggiungi classe per animazione se il valore è cambiato
+                    if (oldValue !== newValue) {
+                        valueElement.classList.add('value-changed');
+                        setTimeout(() => {
+                            valueElement.classList.remove('value-changed');
+                        }, 300);
+                    }
+                    
+                    // Formatta i valori con le unità di misura appropriate
+                    if (i === 1) { // Canale corrente
+                        valueElement.textContent = `${newValue.toFixed(1)} A`;
+                    } else {
+                        valueElement.textContent = `${newValue.toFixed(1)} V`;
+                    }
+                }
+            }
+        }
+
+        // Aggiorna temperature - usa gli ID corretti
+        if (data.temperatures && Array.isArray(data.temperatures)) {
+            data.temperatures.forEach((temp, i) => {
+                const valueElement = document.getElementById(`temp${i}`);
+                if (valueElement) {
+                    if (!isNaN(temp)) {
+                        const oldValue = parseFloat(valueElement.textContent);
+                        if (oldValue !== temp) {
+                            valueElement.classList.add('value-changed');
+                            setTimeout(() => {
+                                valueElement.classList.remove('value-changed');
+                            }, 300);
+                        }
+                        valueElement.textContent = `${temp.toFixed(1)} °C`;
+                    } else {
+                        valueElement.textContent = '--';
+                    }
+                }
+            });
+        }
+
+        // Aggiorna timestamp
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('it-IT');
+        const timestampElement = document.getElementById('last-update-time');
+        if (timestampElement) {
+            timestampElement.textContent = timeString;
+        }
+
+    } catch (error) {
+        console.error('Errore nell\'aggiornamento dei valori:', error);
+    }
+}
+
+// Aggiorna i valori ogni secondo
+setInterval(updateSensorValues, 1000);
+
+// Funzione per impostare la sorgente attiva visivamente nei pulsanti
+function setActiveSource(source) {
+    // Rimuovi la classe active da tutti i pulsanti sorgente
+    document.querySelectorAll('.source-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Aggiungi la classe active al pulsante corrispondente alla sorgente
+    const activeButton = document.querySelector(`.source-btn[data-source="${source}"]`);
+    if (activeButton) {
+        activeButton.classList.add('active');
+    }
+    
+    console.log(`[DEBUG] Sorgente attiva impostata: ${source}`);
+}
+
+// Unified event listener for DOMContentLoaded
+document.addEventListener('DOMContentLoaded', function() {
+    console.log("[DEBUG] DOMContentLoaded attivato");
+    
+    // Inizializza i valori
+    updateSensorValues();
+    
+    // Inizializza gli slider
+    const sliders = document.querySelectorAll('input[type="range"]');
+    sliders.forEach(slider => {
+        updateSliderBackground(slider);
+        slider.addEventListener('input', () => updateSliderBackground(slider));
+    });
+    
+    // Aggiungi event listener per i pulsanti sorgente
+    console.log("[DEBUG] Cerco pulsanti sorgente:", document.querySelectorAll('.source-btn').length);
+    document.querySelectorAll('.source-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const source = this.dataset.source;
+            console.log(`[DEBUG] Clic su pulsante sorgente: ${source}`);
+            
+            // Invia richiesta al server per cambiare la sorgente
+            fetch('/api/source', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ source: source })
+            })
+            .then(response => {
+                console.log(`[DEBUG] Risposta ricevuta con stato: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                console.log('[DEBUG] Dati risposta:', data);
+                if (data && data.result) {
+                    // Aggiorna l'UI per riflettere la nuova sorgente attiva
+                    setActiveSource(source);
+                    
+                    // Mostra un messaggio di conferma temporaneo
+                    const notification = document.createElement('div');
+                    notification.className = 'notification';
+                    notification.textContent = `Sorgente ${source} attivata`;
+                    document.body.appendChild(notification);
+                    
+                    // Rimuovi la notifica dopo 3 secondi
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 3000);
+                } else {
+                    console.error('Errore nell\'attivazione della sorgente:', data);
+                }
+            })
+            .catch(error => {
+                console.error('Errore nella richiesta:', error);
+            });
+        });
+    });
+    
+    // All'avvio, controlla quale sorgente è attiva
+    fetch('/api/status')
+        .then(response => response.json())
+        .then(data => {
+            console.log('[DEBUG] Stato iniziale:', data);
+            if (data && data.activeSource) {
+                setActiveSource(data.activeSource);
+            }
+        })
+        .catch(error => {
+            console.error('Errore nel recupero dello stato:', error);
+        });
+    
+    // Codice modificato per i pulsanti power
+    var powerOnBtn = document.getElementById('power-on');
+    var powerOffBtn = document.getElementById('power-off');
+    
+    console.log("[DEBUG] Trovato pulsante power-on:", powerOnBtn ? "sì" : "no");
+    console.log("[DEBUG] Trovato pulsante power-off:", powerOffBtn ? "sì" : "no");
+    
+    if (powerOnBtn && powerOffBtn) {
+        // Usa eventi diretti invece di addEventListener
+        powerOnBtn.onclick = function() {
+            console.log('[DEBUG] Clic su pulsante Power ON');
+            sendPowerCommand(true);
+            return false; // Previene ulteriore propagazione
+        };
+        
+        powerOffBtn.onclick = function() {
+            console.log('[DEBUG] Clic su pulsante Power OFF');
+            sendPowerCommand(false);
+            return false; // Previene ulteriore propagazione
+        };
+        
+        console.log('[DEBUG] Event handler impostati direttamente sui pulsanti power');
+        
+        // Controlla lo stato iniziale del sistema
+        fetch('/api/power/status')
+            .then(response => response.json())
+            .then(data => {
+                console.log('[DEBUG] Stato power iniziale:', data);
+                updatePowerButtons(data.powerOn);
+            })
+            .catch(error => {
+                console.error('Errore nel recupero dello stato power:', error);
+            });
+    } else {
+        console.error('[DEBUG] Impossibile trovare uno o entrambi i pulsanti power');
+    }
+    
+    // Aggiungi stile per notifiche
+    const style = document.createElement('style');
+    style.textContent = `
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--success-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: fadeIn 0.3s, fadeOut 0.3s 2.7s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(20px); }
+        }
+    `;
+    document.head.appendChild(style);
+});
+
+// Funzione per inviare il comando di power
+function sendPowerCommand(powerOn) {
+    console.log('[DEBUG] Invio comando power:', powerOn);
+    fetch('/api/power', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ power: powerOn })
+    })
+    .then(response => {
+        console.log('[DEBUG] Risposta power stato:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('[DEBUG] Risposta power data:', data);
+        if (data && typeof data.result !== 'undefined') {
+            updatePowerButtons(powerOn);
+            
+            // Mostra una notifica
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = powerOn ? 'Sistema ACCESO' : 'Sistema SPENTO';
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    })
+    .catch(error => {
+        console.error('Errore nella richiesta power:', error);
+    });
+}
+
+// Funzione per aggiornare lo stato visivo dei pulsanti
+function updatePowerButtons(powerOn) {
+    console.log('[DEBUG] Aggiorno pulsanti power:', powerOn);
+    const onButton = document.getElementById('power-on');
+    const offButton = document.getElementById('power-off');
+    
+    if (onButton && offButton) {
+        if (powerOn) {
+            onButton.classList.add('active');
+            offButton.classList.remove('active');
+        } else {
+            onButton.classList.remove('active');
+            offButton.classList.add('active');
+        }
+    } else {
+        console.error('[DEBUG] Pulsanti power non trovati');
+    }
+}
+
+// Funzione per aggiornare il valore degli slider
+function updateSliderBackground(slider) {
+    const min = parseFloat(slider.min);
+    const max = parseFloat(slider.max);
+    const val = parseFloat(slider.value);
+    const percentage = ((val - min) * 100) / (max - min);
+    
+    slider.style.background = `linear-gradient(to right, var(--primary-color) 0%, var(--primary-color) ${percentage}%, var(--card-bg) ${percentage}%, var(--card-bg) 100%)`;
+    
+    // Aggiorna il valore visualizzato
+    const valueDisplay = document.getElementById(slider.id + '-value');
+    if (valueDisplay) {
+        if (slider.id === 'current-limit') {
+            valueDisplay.textContent = val.toFixed(1) + ' A';
+        } else {
+            valueDisplay.textContent = val.toFixed(1) + ' V';
+        }
+    }
+}
+)rawliteral";
+
+// Template HTML unificato
+const char* unifiedPageTemplate = R"rawliteral(
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SonicBoom Control System</title>
+    <style>
+    %STYLES%
+    </style>
+    <script>
+    %SCRIPT%
+    </script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>⚡ SonicBoom</h1>
+                    <div class="tagline">Sistema di Accumulo Energia</div>
+                </div>
+                <div class="connection">
+                    <span class="status-indicator %WIFI_STATUS_CLASS%">
+                        📶 %WIFI_STATUS%
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard con letture sensori -->
+            <div class="dashboard">
+                %DASHBOARD%
+            </div>
+
+            <!-- Controlli operativi -->
+            <section class="controls-section">
+                <!-- Sezione di controllo principale -->
+                <div class="card system-status">
+                    <h2 class="card-title">🔌 Stato Sistema</h2>
+                    <div class="status-display">
+                        <div class="status-indicator %SYSTEM_STATE_CLASS%">
+                            ⚪ %SYSTEM_STATE%
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button id="power-on" class="btn %POWER_ON_CLASS%">
+                            ▶️ ON
+                        </button>
+                        <button id="power-off" class="btn %POWER_OFF_CLASS%">
+                            ⏹️ OFF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controllo potenza -->
+                <div class="card power-control">
+                    <h2 class="card-title">🎚️ Controllo Potenza</h2>
+                    <div class="control-group">
+                        <label for="current-limit">
+                            ⚡ Limite Corrente
+                            <span class="range-value" id="current-limit-value">5.0 A</span>
+                        </label>
+                        <input type="range" id="current-limit" min="0" max="20" step="0.1" value="5">
+                        <div class="range-labels">
+                            <span>0A</span>
+                            <span>20A</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label for="voltage-limit">
+                            🔌 Limite Tensione
+                            <span class="range-value" id="voltage-limit-value">12.0 V</span>
+                        </label>
+                        <input type="range" id="voltage-limit" min="0" max="15" step="0.1" value="12">
+                        <div class="range-labels">
+                            <span>0V</span>
+                            <span>15V</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Selezione sorgente -->
+                <div class="card source-control">
+                    <h2 class="card-title">🔄 Sorgente</h2>
+                    <div class="button-group">
+                        <button class="btn source-btn active" data-source="rete">
+                            🔌 Rete
+                        </button>
+                        <button class="btn source-btn" data-source="batteria">
+                            🔋 Batteria
+                        </button>
+                        <button class="btn source-btn" data-source="solare">
+                            ☀️ Solare
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pulsanti di controllo principale -->
+                <div class="card main-controls">
+                    <h2 class="card-title">⚙️ Controlli</h2>
+                    <div class="button-group">
+                        <button id="start-btn" class="btn btn-success">
+                            ▶️ Avvia
+                        </button>
+                        <button id="stop-btn" class="btn btn-danger">
+                            ⏹️ Arresta
+                        </button>
+                        <button id="reset-btn" class="btn btn-warning">
+                            🔄 Reset
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Informazioni di debug -->
+                %DEBUG_INFO%
+                
+                <!-- Aggiornamento firmware OTA -->
+                <div class="card ota-update">
+                    <h2 class="card-title">📤 Aggiornamento Firmware</h2>
+                    <button id="ota-button" class="%OTA_BUTTON_CLASS%">
+                        🔄 %OTA_BUTTON_TEXT%
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>SonicBoom Control System v1.0.0 &copy; 2023-2025</p>
+        </footer>
+    </div>
+</body>
+</html>
+)rawliteral";
+
+/**
+ * Inizializza l'interfaccia web
+ */
+void setupWebInterface() {
+    Serial.println("Inizializzazione interfaccia web");
+    setupManagementServer();
+}
+
+/**
+ * Costruisce l'HTML con le informazioni di debug
+ */
+String buildDebugInfoHTML() {
+    String html = "";
+
+    html = "<div class='debug-section'>"
+           "<div class='debug-header'>"
+           "<h3 style='margin: 0;'>Informazioni di Sistema</h3>"
+           "<button class='debug-toggle' onclick='toggleDebug()'>Nascondi</button>"
+           "</div>"
+           "<div id='debug-content'>"
+           "<table class='debug-table'>"
+           "<tr><td>Stato dispositivo:</td><td>Access Point attivo</td></tr>"
+           "<tr><td>IP Access Point:</td><td>" + AP_IP.toString() + "</td></tr>"
+           "<tr><td>Nome Access Point:</td><td>" + String(AP_SSID) + "</td></tr>"
+           "</table>"
+           "</div>"
+           "</div>"
+           "<script>"
+           "function toggleDebug() {"
+           "  var content = document.getElementById('debug-content');"
+           "  var button = document.querySelector('.debug-toggle');"
+           "  if (content.style.display === 'none') {"
+           "    content.style.display = 'block';"
+           "    button.textContent = 'Nascondi';"
+           "  } else {"
+           "    content.style.display = 'none';"
+           "    button.textContent = 'Mostra';"
+           "  }"
+           "}"
+           "</script>";
+    
+    return html;
+}
+
+/**
+ * Elabora il template unificato inserendo i valori correnti
+ */
+String processUnifiedTemplate() {
+    String html = unifiedPageTemplate;
+    
+    // Stato OTA
+    bool otaState = isOTAEnabled();
+    String otaButtonText = otaState ? "Disattiva OTA" : "Attiva OTA";
+    String otaButtonClass = otaState ? "ota-button ota-active" : "ota-button";
+    html.replace("%OTA_BUTTON_TEXT%", otaButtonText);
+    html.replace("%OTA_BUTTON_CLASS%", otaButtonClass);
+    
+    // Stato Access Point invece di Wifi
+    String apStatus = "ATTIVO";
+    String apStatusClass = "connected";
+    
+    // Stato Sistema
+    String systemState = getSystemPowerState() ? "Operativo" : "Standby";
+    String systemStateClass = getSystemPowerState() ? "status-ok" : "";
+    
+    // Classe per i pulsanti di accensione
+    String powerOnClass = getSystemPowerState() ? "btn-primary active" : "btn-primary";
+    String powerOffClass = !getSystemPowerState() ? "active" : "";
+    
+    // Sostituzione segnaposti
+    html.replace("%WIFI_STATUS%", "AP: " + String(AP_SSID));
+    html.replace("%WIFI_STATUS_CLASS%", apStatusClass);
+    html.replace("%SYSTEM_STATE%", systemState);
+    html.replace("%SYSTEM_STATE_CLASS%", systemStateClass);
+    html.replace("%POWER_ON_CLASS%", powerOnClass);
+    html.replace("%POWER_OFF_CLASS%", powerOffClass);
+    
+    // Aggiungi la dashboard
+    String dashboard = buildDashboardHTML();
+    html.replace("%DASHBOARD%", dashboard);
+    
+    // Aggiungi sezione debug
+    String debugInfo = buildDebugInfoHTML();
+    html.replace("%DEBUG_INFO%", debugInfo);
+    
+    // Aggiungi stili e script
+    html.replace("%STYLES%", styles);
+    html.replace("%SCRIPT%", script);
+    
+    return html;
+}
+
+/**
+ * Configura e avvia il server web di gestione
+ */
+void setupManagementServer() {
+    Serial.println("Inizializzazione interfaccia web");
+
+    // Prima di configurare, verifichiamo se il server era già attivo
+    // e in tal caso lo fermiamo per evitare problemi
+    webServer.close();
+    
+    // Assicuriamoci che dnsServer sia fermato prima di riavviarlo
+    dnsServer.stop();
+    
+    // Una piccola pausa per lasciare tempo ai socket di chiudersi
+    delay(50);
+
+    // Pagina principale - interfaccia unificata
+    webServer.on("/", HTTP_GET, []() {
+        String html = processUnifiedTemplate();
+        webServer.send(200, "text/html", html);
+    });
+
+    // Endpoint per il riavvio del dispositivo
+    webServer.on("/restart", HTTP_GET, []() {
+        webServer.send(200, "text/html", "<html><body><h2>Riavvio in corso...</h2><p>Il dispositivo si riavvierà tra pochi secondi.</p><script>setTimeout(function(){window.location.href='/';}, 8000);</script></body></html>");
+        Serial.println("Riavvio richiesto dalla pagina web...");
+        delay(1000);
+        ESP.restart();
+    });
+
+    // Endpoint per aggiornamento firmware
+    webServer.on("/update", HTTP_POST, []() {
+        webServer.sendHeader("Connection", "close");
+        webServer.send(200, "text/plain", (Update.hasError()) ? "FAIL" : "OK");
+        ESP.restart();
+    }, []() {
+        HTTPUpload& upload = webServer.upload();
+        if (upload.status == UPLOAD_FILE_START) {
+            Serial.printf("Update: %s\n", upload.filename.c_str());
+            if (!Update.begin(UPDATE_SIZE_UNKNOWN)) {
+                Update.printError(Serial);
+            }
+        } else if (upload.status == UPLOAD_FILE_WRITE) {
+            if (Update.write(upload.buf, upload.currentSize) != upload.currentSize) {
+                Update.printError(Serial);
+            }
+        } else if (upload.status == UPLOAD_FILE_END) {
+            if (Update.end(true)) {
+                Serial.printf("Update Success: %u\nRebooting...\n", upload.totalSize);
+            } else {
+                Update.printError(Serial);
+            }
+        }
+    });
+
+    // Endpoint per ottenere i valori ADC in formato JSON
+    webServer.on("/api/adc", HTTP_GET, []() {
+        // Log per debug
+        Serial.println("=== API ADC richiesta ricevuta ===");
+        
+        // Leggi tutti i canali ADC
+        ADCManager::readAllChannels(true);
+        
+        // Log valori letti
+        Serial.println("Valori ADC letti:");
+        for (uint8_t i = 0; i < ADCManager::NUM_ADC_CHANNELS; i++) {
+            Serial.print("  Canale ");
+            Serial.print(i);
+            Serial.print(" (");
+            Serial.print(ADCManager::ADC_CHANNEL_NAMES[i]);
+            Serial.print("): Raw=");
+            Serial.print(ADCManager::getLastRawValue(i));
+            Serial.print(", Volt=");
+            Serial.println(ADCManager::getLastVoltage(i));
+        }
+        
+        // Crea manualmente una stringa JSON ben formattata
+        String jsonResponse = "{\"adc\":[";
+        
+        // Aggiungi ogni canale ADC
+        for (uint8_t i = 0; i < ADCManager::NUM_ADC_CHANNELS; i++) {
+            // Aggiungi separatore dopo il primo elemento
+            if (i > 0) {
+                jsonResponse += ",";
+            }
+            
+            // Ottieni il nome del canale e sostituisci eventuali caratteri speciali
+            String channelName = ADCManager::ADC_CHANNEL_NAMES[i];
+            channelName.replace("\"", "\\\""); // Escape eventuali virgolette
+            
+            // Ottieni i valori e formatta con precisione fissa per evitare problemi di parsing
+            uint16_t rawValue = ADCManager::getLastRawValue(i);
+            float voltage = ADCManager::getLastVoltage(i);
+            
+            // Crea l'oggetto JSON per questo canale
+            jsonResponse += "{";
+            jsonResponse += "\"index\":" + String(i) + ",";
+            jsonResponse += "\"name\":\"" + channelName + "\",";
+            jsonResponse += "\"raw\":" + String(rawValue) + ",";
+            
+            // Formatta il valore di tensione con precisione fissa
+            char voltageStr[10];
+            sprintf(voltageStr, "%.2f", voltage);
+            jsonResponse += "\"voltage\":" + String(voltageStr);
+            
+            jsonResponse += "}";
+        }
+        
+        // Chiudi l'array e aggiungi il timestamp
+        jsonResponse += "],";
+        jsonResponse += "\"timestamp\":" + String(millis());
+        jsonResponse += "}";
+        
+        // Log JSON generato
+        Serial.println("JSON generato:");
+        Serial.println(jsonResponse);
+        
+        // Imposta gli header corretti e invia la risposta
+        webServer.sendHeader("Access-Control-Allow-Origin", "*");
+        webServer.sendHeader("Content-Type", "application/json");
+        webServer.send(200, "application/json", jsonResponse);
+        
+        // Log risposta inviata
+        Serial.println("Risposta inviata al client");
+        Serial.println("===========================");
+    });
+
+    // Endpoint WebSocket
+    webServer.on("/ws", HTTP_GET, []() {
+        // Gestione WebSocket
+    });
+
+    // Endpoint per il controllo OTA
+    webServer.on("/enable-ota", HTTP_GET, []() {
+        enableOTA();
+        webServer.send(200, "text/plain", "OTA Enabled");
+    });
+    
+    webServer.on("/disable-ota", HTTP_GET, []() {
+        disableOTA();
+        webServer.send(200, "text/plain", "OTA Disabled");
+    });
+    
+    // Endpoint per il controllo del debug
+    webServer.on("/api/debug", HTTP_GET, []() {
+        bool enablePrint = false;
+        bool enableCurrentDebug = false;
+        
+        if (webServer.hasArg("print")) {
+            enablePrint = (webServer.arg("print") == "1" || webServer.arg("print") == "true");
+            ADCManager::enablePrintValues(enablePrint);
+        }
+        
+        if (webServer.hasArg("current")) {
+            enableCurrentDebug = (webServer.arg("current") == "1" || webServer.arg("current") == "true");
+            ADCManager::enableCurrentDebug(enableCurrentDebug);
+        }
+        
+        String response = "Debug settings updated: print=";
+        response += enablePrint ? "ON" : "OFF";
+        response += ", current=";
+        response += enableCurrentDebug ? "ON" : "OFF";
+        
+        webServer.send(200, "text/plain", response);
+    });
+    
+    // Endpoint API per dati sensori
+    webServer.on("/api/sensors", HTTP_GET, []() {
+        // Crea un oggetto JSON per i dati
+        StaticJsonDocument<512> doc;
+        
+        try {
+            // Leggi i valori ADC
+            ADCManager::ADCValues adcValues = ADCManager::readAllChannels(true);
+            
+            // Aggiungi i valori ADC al JSON come array
+            JsonArray adcArray = doc.createNestedArray("adc");
+            for (uint8_t i = 0; i < ADCManager::NUM_ADC_CHANNELS; i++) {
+                if (i == 1) { // Canale corrente
+                    adcArray.add(adcValues.current); // Usa il valore già convertito in corrente
+                } else {
+                    adcArray.add(adcValues.voltage[i]);
+                }
+            }
+            
+            // Leggi le temperature
+            std::vector<float> temperatures = tempSensor.readTemperatures();
+            
+            // Aggiungi i valori di temperatura al JSON come array
+            JsonArray tempArray = doc.createNestedArray("temperatures");
+            for (size_t i = 0; i < temperatures.size(); i++) {
+                if (!isnan(temperatures[i])) {
+                    tempArray.add(temperatures[i]);
+                } else {
+                    tempArray.add(0); // Valore di default se la temperatura non è disponibile
+                }
+            }
+            
+            // Aggiungi timestamp
+            doc["timestamp"] = millis();
+            
+        } catch (const std::exception& e) {
+            // In caso di errore, aggiungi un messaggio di errore al JSON
+            doc["error"] = String("Errore: ") + e.what();
+        } catch (...) {
+            // In caso di errore sconosciuto
+            doc["error"] = "Errore sconosciuto durante la lettura dei sensori";
+        }
+        
+        // Invia la risposta JSON
+        String jsonString;
+        serializeJson(doc, jsonString);
+        
+        // Log ridotto - solo attività principale senza dati
+        Serial.println("API: Dati sensori inviati");
+        
+        webServer.send(200, "application/json", jsonString);
+    });
+
+    // Endpoint keep-alive per ping
+    webServer.on("/api/ping", HTTP_GET, []() {
+        webServer.send(200, "text/plain", "pong");
+    });
+
+    // Endpoint per cambiare la sorgente di alimentazione
+    webServer.on("/api/source", HTTP_POST, []() {
+        if (!webServer.hasArg("plain")) {
+            webServer.send(400, "application/json", "{\"error\":\"Richiesta non valida\"}");
+            return;
+        }
+        StaticJsonDocument<64> doc;
+        DeserializationError err = deserializeJson(doc, webServer.arg("plain"));
+        if (err) {
+            webServer.send(400, "application/json", "{\"error\":\"JSON non valido\"}");
+            return;
+        }
+        String source = doc["source"] | "";
+        uint8_t code = sourceStringToCode(source);
+        setPowerSource(code);
+        StaticJsonDocument<64> resp;
+        resp["result"] = (code > 0);
+        resp["activeSource"] = source;
+        String out;
+        serializeJson(resp, out);
+        webServer.send(200, "application/json", out);
+    });
+
+    // Endpoint per stato sorgente attiva
+    webServer.on("/api/status", HTTP_GET, []() {
+        StaticJsonDocument<64> doc;
+        String activeSource = "none";
+        if (isDCDCEnabled()) activeSource = "rete";
+        else if (isBatteryEnabled()) activeSource = "batteria";
+        else if (isSolarEnabled()) activeSource = "solare";
+        doc["activeSource"] = activeSource;
+        String json;
+        serializeJson(doc, json);
+        webServer.send(200, "application/json", json);
+    });
+
+    // Endpoint per cambiare lo stato di accensione
+    webServer.on("/api/power", HTTP_POST, []() {
+        if (!webServer.hasArg("plain")) {
+            webServer.send(400, "application/json", "{\"error\":\"Richiesta non valida\"}");
+            return;
+        }
+        
+        StaticJsonDocument<64> doc;
+        DeserializationError err = deserializeJson(doc, webServer.arg("plain"));
+        if (err) {
+            webServer.send(400, "application/json", "{\"error\":\"JSON non valido\"}");
+            return;
+        }
+        
+        bool powerOn = doc["power"] | false;
+        setSystemPower(powerOn);
+        
+        StaticJsonDocument<64> resp;
+        resp["result"] = true;
+        resp["powerOn"] = powerOn;
+        
+        String out;
+        serializeJson(resp, out);
+        webServer.send(200, "application/json", out);
+    });
+
+    // Endpoint per stato di accensione
+    webServer.on("/api/power/status", HTTP_GET, []() {
+        StaticJsonDocument<64> doc;
+        doc["powerOn"] = getSystemPowerState();
+        
+        String json;
+        serializeJson(doc, json);
+        webServer.send(200, "application/json", json);
+    });
+
+    // Risposta di default per pagine non trovate - captive portal
+    webServer.onNotFound([]() {
+        webServer.sendHeader("Location", "/", true);
+        webServer.send(302, "text/plain", "");
+    });
+
+    // Avvia il server solo se non era già attivo
+    webServer.begin();
+    
+    // Avvia il DNS server per il captive portal
+    dnsServer.start(53, "*", AP_IP);
+    
+    Serial.println("Server web avviato");
+}
+
+/**
+ * Gestisce le richieste del server web
+ */
+void handleWebServerRequests() {
+    webServer.handleClient();
+    dnsServer.processNextRequest();
+}
+
+// Funzione semplificata che non usa MQTT
+void saveLampNickname(String lampId, String nickname) {
+    Serial.print("Funzione saveLampNickname disabilitata (MQTT non attivo): ");
+    Serial.print(lampId);
+    Serial.print(" -> ");
+    Serial.println(nickname);
+}
+
+// Funzione vuota per il salvataggio del nome del gruppo
+void saveGroupName(String groupName) {
+    Serial.print("Funzione saveGroupName disabilitata (MQTT non attivo): ");
+    Serial.println(groupName);
+}
+
+/**
+ * @brief Costruisce l'HTML per la dashboard con i dati dei sensori
+ * @return String Frammento HTML con i dati dei sensori formattati
+ */
+String buildDashboardHTML() {
+    String html = "";
+    
+    // Sezione letture ADC
+    html += R"rawliteral(
+    <div class="card">
+        <h2 class="card-title">Parametri Elettrici</h2>
+        <div class="readings-grid">)rawliteral";
+        
+    // Lettura tensione batteria
+    float battVoltage = ADCManager::readVoltage(0, true);
+    html += R"rawliteral(
+            <div class="reading-item" data-metric="battery">
+                <div class="reading-icon">🔋</div>
+                <div class="reading-label">Tensione Batteria</div>
+                <div class="reading-value" id="battery-voltage">)rawliteral";
+    html += String(battVoltage, 1);
+    html += R"rawliteral( V</div>
+            </div>)rawliteral";
+    
+    // Lettura corrente
+    float current = ADCManager::readCurrentAmpere();
+    html += R"rawliteral(
+            <div class="reading-item" data-metric="current">
+                <div class="reading-icon">⚡</div>
+                <div class="reading-label">Corrente</div>
+                <div class="reading-value" id="current">)rawliteral";
+    html += String(current, 1);
+    html += R"rawliteral( A</div>
+            </div>)rawliteral";
+    
+    // Lettura tensione pannello solare
+    float solarVoltage = ADCManager::readVoltage(2, true);
+    html += R"rawliteral(
+            <div class="reading-item" data-metric="solar">
+                <div class="reading-icon">☀️</div>
+                <div class="reading-label">Tensione Pannello Solare</div>
+                <div class="reading-value" id="solar-voltage">)rawliteral";
+    html += String(solarVoltage, 1);
+    html += R"rawliteral( V</div>
+            </div>)rawliteral";
+    
+    // Lettura tensione supercondensatori
+    float supercapVoltage = ADCManager::readVoltage(3, true);
+    html += R"rawliteral(
+            <div class="reading-item" data-metric="supercap">
+                <div class="reading-icon">⚡</div>
+                <div class="reading-label">Tensione Supercondensatori</div>
+                <div class="reading-value" id="supercap-voltage">)rawliteral";
+    html += String(supercapVoltage, 1);
+    html += R"rawliteral( V</div>
+            </div>)rawliteral";
+    
+    html += R"rawliteral(
+        </div>
+    </div>)rawliteral";
+    
+    // Sezione temperature
+    html += R"rawliteral(
+    <div class="card">
+        <h2 class="card-title">Temperature</h2>
+        <div class="readings-grid">)rawliteral";
+    
+    // Letture temperature
+    std::vector<float> temperatures = tempSensor.readTemperatures();
+    int sensorIdx = 0;
+    for (auto temp : temperatures) {
+        if (!isnan(temp)) {
+            html += R"rawliteral(
+            <div class="reading-item" data-metric="temp)rawliteral";
+            html += String(sensorIdx);
+            html += R"rawliteral(">
+                <div class="reading-icon">🌡️</div>
+                <div class="reading-label">Sensore #)rawliteral";
+            html += String(sensorIdx);
+            html += R"rawliteral(</div>
+                <div class="reading-value" id="temp)rawliteral";
+            html += String(sensorIdx);
+            html += R"rawliteral(">)rawliteral";
+            html += String(temp, 1);
+            html += R"rawliteral( °C</div>
+            </div>)rawliteral";
+        }
+        sensorIdx++;
+    }
+    
+    html += R"rawliteral(
+        </div>
+    </div>)rawliteral";
+
+    // Aggiunta dell'elemento per mostrare l'ultimo aggiornamento
+    html += R"rawliteral(
+    <div class="card timestamp-container">
+        <div class="timestamp">
+            Ultimo aggiornamento: <span id="last-update-time">)rawliteral";
+    
+    // Formatta ora corrente
+    time_t now = time(nullptr);
+    struct tm timeinfo;
+    localtime_r(&now, &timeinfo);
+    char timeString[9];
+    strftime(timeString, sizeof(timeString), "%H:%M:%S", &timeinfo);
+    
+    html += String(timeString);
+    html += R"rawliteral(</span>
+        </div>
+    </div>)rawliteral";
+    
+    return html;
+}

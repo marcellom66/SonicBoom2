@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SonicBoom Control System</title>
+    <style>%STYLES%</style>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <div class="container">
+        <!-- Header con logo e informazioni di stato -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>SonicBoom</h1>
+                    <span class="tagline">Sistema di controllo avanzato</span>
+                </div>
+                <div class="connection-info">
+                    <div class="connection">
+                        <span id="connection-indicator" class="indicator"></span>
+                        <span id="connection-status">Disconnesso</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Barra di stato del sistema -->
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-label">Stato:</span>
+                <span id="system-state" class="status-value">In attesa</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Uptime:</span>
+                <span id="uptime" class="status-value">0s</span>
+            </div>
+        </div>
+
+        <!-- Contenuto principale -->
+        <main class="main-content">
+            <!-- Dashboard con valori in tempo reale -->
+            <section class="dashboard">
+                <!-- Misurazioni elettriche -->
+                <div class="card electrical-readings">
+                    <h2 class="card-title">Parametri Elettrici</h2>
+                    <div class="readings-grid">
+                        <div class="reading">
+                            <div class="reading-label">Tensione</div>
+                            <div id="voltage-reading" class="reading-value">0.0 V</div>
+                        </div>
+                        <div class="reading">
+                            <div class="reading-label">Corrente DC/DC</div>
+                            <div id="current-reading" class="reading-value">0.00 A</div>
+                        </div>
+                        <div class="reading">
+                            <div class="reading-label">Potenza</div>
+                            <div id="power-reading" class="reading-value">0.0 W</div>
+                        </div>
+                        <div class="reading">
+                            <div class="reading-label">Frequenza</div>
+                            <div id="frequency-reading" class="reading-value">0.0 Hz</div>
+                        </div>
+                        <div class="reading">
+                            <div class="reading-label">Capacità Calcolata</div>
+                            <div id="capacitance-reading" class="reading-value">-- F</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temperature -->
+                <div class="card temperature-readings">
+                    <h2 class="card-title">Temperature</h2>
+                    <div class="readings-grid">
+                        <div class="reading">
+                            <div class="reading-label">Dissipatore</div>
+                            <div id="temp1-reading" class="reading-value">0.0 °C</div>
+                        </div>
+                        <div class="reading">
+                            <div class="reading-label">Trasformatore</div>
+                            <div id="temp2-reading" class="reading-value">0.0 °C</div>
+                        </div>
+                        <div class="reading">
+                            <div class="reading-label">Ambiente</div>
+                            <div id="temp3-reading" class="reading-value">0.0 °C</div>
+                        </div>
+                        <div class="reading">
+                            <div class="reading-label">Semiconduttori</div>
+                            <div id="temp4-reading" class="reading-value">0.0 °C</div>
+                        </div>
+                        <div class="reading">
+                            <div class="reading-label">Bobine</div>
+                            <div id="temp5-reading" class="reading-value">0.0 °C</div>
+                        </div>
+                        <div class="reading">
+                            <div class="reading-label">PCB</div>
+                            <div id="temp6-reading" class="reading-value">0.0 °C</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controlli dei limiti -->
+                <div class="card limits-control">
+                    <h2 class="card-title">Limiti</h2>
+                    <div class="control-group">
+                        <label for="current-limit">Limite Corrente: <span id="current-limit-value">10.0 A</span></label>
+                        <input type="range" id="current-limit" min="1" max="25" step="0.5" value="10">
+                    </div>
+                    <div class="control-group">
+                        <label for="voltage-limit">Limite Tensione: <span id="voltage-limit-value">240 V</span></label>
+                        <input type="range" id="voltage-limit" min="180" max="260" step="1" value="240">
+                    </div>
+                </div>
+
+                <!-- Selezione sorgente -->
+                <div class="card source-control">
+                    <h2 class="card-title">Sorgente</h2>
+                    <div class="button-group">
+                        <button class="btn source-btn active" data-source="rete">Rete</button>
+                        <button class="btn source-btn" data-source="batteria">Batteria</button>
+                        <button class="btn source-btn" data-source="solare">Solare</button>
+                    </div>
+                </div>
+
+                <!-- Selezione modalità -->
+                <div class="card mode-control">
+                    <h2 class="card-title">Modalità</h2>
+                    <div class="button-group">
+                        <button class="btn mode-btn active" data-mode="normale">Normale</button>
+                        <button class="btn mode-btn" data-mode="eco">Eco</button>
+                        <button class="btn mode-btn" data-mode="boost">Boost</button>
+                    </div>
+                </div>
+
+                <!-- Pulsanti di controllo principale -->
+                <div class="card main-controls">
+                    <h2 class="card-title">Controlli</h2>
+                    <div class="button-group">
+                        <button id="start-btn" class="btn btn-success">Avvia</button>
+                        <button id="stop-btn" class="btn btn-danger">Arresta</button>
+                        <button id="reset-btn" class="btn btn-warning">Reset</button>
+                    </div>
+                </div>
+                
+                <!-- Aggiornamento firmware OTA -->
+                <div class="card ota-update">
+                    <h2 class="card-title">Aggiornamento Firmware</h2>
+                    <div class="ota-info">
+                        <div class="info-item">
+                            <span class="info-label">Versione attuale:</span>
+                            <span id="firmware-version" class="info-value">1.0.0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Stato:</span>
+                            <span id="ota-status" class="info-value">Pronto</span>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div id="ota-progress-bar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="file-upload">
+                        <label for="firmware-file">Seleziona il file firmware:</label>
+                        <input type="file" id="firmware-file" name="firmware" accept=".bin">
+                    </div>
+                    <div class="button-group">
+                        <button id="upload-btn" class="btn btn-primary">Aggiorna Firmware</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>SonicBoom Control System v1.0.0 &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>%SCRIPT%</script>
+    <script>
+    // Keep-alive ottimizzato: ping ogni 60 secondi basato su test performance
+    let keepAliveTimer;
+    function scheduleKeepAlive() {
+        clearTimeout(keepAliveTimer);
+        keepAliveTimer = setTimeout(() => {
+            fetch('/api/ping', {
+                method: 'GET',
+                signal: AbortSignal.timeout(30000) // 30s timeout
+            }).catch(() => {
+                console.log('Keep-alive ping failed - server busy');
+            });
+            scheduleKeepAlive();
+        }, 60000); // 60 secondi intervallo ottimale
+    }
+    scheduleKeepAlive();
+
+    // Caricamento stato ottimizzato con timeout e retry
+    let initTimeout;
+    function loadInitialState() {
+        clearTimeout(initTimeout);
+        initTimeout = setTimeout(async () => {
+            try {
+                console.log('[INIT] Caricamento stati iniziali...');
+                
+                // Carica stati in sequenza per evitare overload ESP32-C6
+                const statusResponse = await fetch('/api/status', {
+                    method: 'GET',
+                    signal: AbortSignal.timeout(30000)
+                });
+                
+                const statusData = await statusResponse.json();
+                console.log('[INIT] Stato sistema caricato');
+                
+                if (statusData && statusData.activeSource) {
+                    setActiveSource(statusData.activeSource);
+                    if (statusData.activeSource !== 'none') {
+                        systemPowerState = true;
+                        updatePowerButtons(true);
+                    }
+                }
+                
+                // Carica info power con delay per non sovraccaricare
+                setTimeout(async () => {
+                    try {
+                        const powerResponse = await fetch('/api/power/status', {
+                            signal: AbortSignal.timeout(30000)
+                        });
+                        const powerData = await powerResponse.json();
+                        systemPowerState = powerData.powerOn;
+                        updatePowerButtons(systemPowerState);
+                        console.log('[INIT] Stato power caricato');
+                    } catch (e) {
+                        console.warn('[INIT] Power status non disponibile:', e.message);
+                    }
+                }, 2000); // 2 secondi delay
+                
+            } catch (error) {
+                console.error('[INIT] Errore caricamento stato:', error.message);
+                // Retry dopo 10 secondi
+                setTimeout(loadInitialState, 10000);
+            }
+        }, 500); // Delay iniziale aumentato
+    }
+    loadInitialState();
+
+    // === SISTEMA JSON UPDATE PERFORMANCE ===
+    
+    // Variabili per tracking aggiornamenti
+    let updateErrors = 0;
+    let lastUpdateTime = 0;
+    
+    // Funzione per aggiornare sensori via JSON (molto più veloce)
+    async function updateSensorsJSON() {
+        try {
+            console.log('[SENSORS] Aggiornamento JSON...');
+            const response = await fetch('/api/sensors', {
+                method: 'GET',
+                signal: AbortSignal.timeout(30000) // 30s timeout per ESP32 sovraccarico
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            
+            const data = await response.json();
+            console.log('[SENSORS] Dati ricevuti:', data);
+            
+            // Aggiorna valori elettrici (ADC array)
+            if (data.adc && Array.isArray(data.adc)) {
+                // Mappatura ADC: [supercap, battery, solar, current, power]
+                updateElementSafe('voltage-reading', `${data.adc[0]?.toFixed(1) || '0.0'} V`);
+                updateElementSafe('current-reading', `${data.adc[3]?.toFixed(2) || '0.00'} A`);
+                
+                // Calcola potenza se non fornita
+                const power = data.adc[4] || (data.adc[0] * data.adc[3]);
+                updateElementSafe('power-reading', `${power?.toFixed(1) || '0.0'} W`);
+                updateElementSafe('frequency-reading', '50.0 Hz'); // Valore fisso per ora
+            }
+            
+            // Aggiorna capacità calcolata
+            if (data.capacitance !== undefined && data.capacitance !== null) {
+                updateElementSafe('capacitance-reading', `${data.capacitance} F`);
+            } else {
+                updateElementSafe('capacitance-reading', '-- F');
+            }
+            
+            // Aggiorna temperature
+            if (data.temperatures && Array.isArray(data.temperatures)) {
+                updateElementSafe('temp1-reading', `${data.temperatures[0]?.toFixed(1) || '0.0'} °C`);
+                updateElementSafe('temp2-reading', `${data.temperatures[1]?.toFixed(1) || '0.0'} °C`);
+                updateElementSafe('temp3-reading', `${data.temperatures[2]?.toFixed(1) || '0.0'} °C`);
+                
+                // Temperature aggiuntive se disponibili
+                if (data.temperatures[3]) updateElementSafe('temp4-reading', `${data.temperatures[3].toFixed(1)} °C`);
+                if (data.temperatures[4]) updateElementSafe('temp5-reading', `${data.temperatures[4].toFixed(1)} °C`);
+                if (data.temperatures[5]) updateElementSafe('temp6-reading', `${data.temperatures[5].toFixed(1)} °C`);
+            }
+            
+            // Reset contatore errori su successo
+            updateErrors = 0;
+            lastUpdateTime = Date.now();
+            
+            console.log('[SENSORS] Aggiornamento completato');
+            
+        } catch (error) {
+            updateErrors++;
+            console.error('[SENSORS] Errore aggiornamento:', error.message);
+            
+            // Se troppi errori consecutivi, rallenta gli aggiornamenti
+            if (updateErrors > 3) {
+                console.warn('[SENSORS] Troppi errori, rallento aggiornamenti');
+                setTimeout(() => updateErrors = Math.max(0, updateErrors - 1), 30000);
+            }
+        }
+    }
+    
+    // Funzione helper per aggiornamento sicuro elementi DOM
+    function updateElementSafe(id, value) {
+        const element = document.getElementById(id);
+        if (element) {
+            element.textContent = value;
+            element.classList.add('updated'); // Effetto visivo
+            setTimeout(() => element.classList.remove('updated'), 500);
+        } else {
+            console.warn(`[DOM] Elemento '${id}' non trovato`);
+        }
+    }
+    
+    // Avvia aggiornamenti JSON ottimizzati
+    function startJSONUpdates() {
+        // Prima chiamata immediata
+        updateSensorsJSON();
+        
+        // Aggiornamenti periodici ottimizzati
+        setInterval(() => {
+            // Salta aggiornamento se troppi errori
+            if (updateErrors < 5) {
+                updateSensorsJSON();
+            }
+        }, 15000); // 15 secondi - ridotto carico ESP32
+        
+        console.log('[SENSORS] Sistema JSON update attivato (15s interval)');
+    }
+    
+    // Funzione di test per verificare elementi DOM
+    function testDOMElements() {
+        const requiredElements = [
+            'voltage-reading', 'current-reading', 'power-reading', 'frequency-reading', 'capacitance-reading',
+            'temp1-reading', 'temp2-reading', 'temp3-reading', 'temp4-reading', 'temp5-reading', 'temp6-reading'
+        ];
+        
+        let missing = [];
+        requiredElements.forEach(id => {
+            if (!document.getElementById(id)) {
+                missing.push(id);
+            }
+        });
+        
+        if (missing.length > 0) {
+            console.error('[DOM] Elementi mancanti:', missing);
+            return false;
+        } else {
+            console.log('[DOM] ✅ Tutti gli elementi richiesti sono presenti');
+            return true;
+        }
+    }
+    
+    // Avvia sistema dopo caricamento pagina
+    setTimeout(() => {
+        // Test elementi DOM prima di avviare aggiornamenti
+        if (testDOMElements()) {
+            startJSONUpdates();
+        } else {
+            console.error('[INIT] Impossibile avviare JSON updates - elementi DOM mancanti');
+        }
+    }, 3000); // 3s delay dopo caricamento
+
+    // Debouncing per evitare click multipli
+    let sourceClickTimeout;
+    
+    // Funzione per gestire il clic sui pulsanti sorgente con timeout
+    function handleSourceButtonClick(source) {
+        // Previeni click multipli rapidi
+        if (sourceClickTimeout) {
+            console.log('[SOURCE] Click ignorato - richiesta in corso');
+            return;
+        }
+        
+        console.log(`[SOURCE] Cambio sorgente: ${source}`);
+        sourceClickTimeout = setTimeout(() => sourceClickTimeout = null, 5000);
+        
+        // Invia richiesta al server per cambiare la sorgente
+        fetch('/api/source', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ source: source }),
+            signal: AbortSignal.timeout(30000) // 30s timeout
+        })
+        .then(response => {
+            console.log(`[DEBUG] Risposta ricevuta con stato: ${response.status}`);
+            return response.json();
+        })
+        .then(data => {
+            console.log(`[SOURCE] Risposta ricevuta:`, data);
+            sourceClickTimeout = null; // Reset timeout su successo
+            
+            // Aggiorna l'interfaccia con la sorgente attiva restituita dal server
+            if (data && data.activeSource !== undefined) {
+                setActiveSource(data.activeSource);
+                
+                // Mostra un messaggio appropriato in base all'azione eseguita (toggle on/off)
+                const action = data.wasActive ? 'disattivata' : 'attivata';
+                showToast(`Sorgente ${source} ${action}`, 'success');
+            } else {
+                showToast(`Errore nell'impostazione della sorgente`, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('[SOURCE] Errore:', error.message);
+            sourceClickTimeout = null; // Reset timeout su errore
+            
+            if (error.name === 'TimeoutError') {
+                showToast('Timeout server - riprovare tra qualche secondo', 'warning');
+            } else {
+                showToast('Errore di comunicazione con il server', 'error');
+            }
+        });
+    }
+
+    // Aggiornamento firmware OTA
+    document.getElementById('upload-btn').addEventListener('click', function() {
+        const fileInput = document.getElementById('firmware-file');
+        const file = fileInput.files[0];
+        if (!file) {
+            alert("Seleziona un file firmware valido");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('firmware', file);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/ota', true);
+        xhr.setRequestHeader('X-CSRFToken', '{{ csrf_token }}');
+
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                if (otaStatus) otaStatus.textContent = 'Upload completato. Riavvio in corso...';
+                updateProgress(100);
+                if (progressBar) progressBar.style.background = 'linear-gradient(90deg, #27ae60, #2ecc71)';
+                
+                // Attendi 5 secondi e poi prova a riconnetterti
+                setTimeout(function() {
+                    checkDeviceOnline();
+                }, 5000);
+            } else {
+                if (otaStatus) otaStatus.textContent = "Errore nell'aggiornamento";
+                alert("Errore durante l'aggiornamento del firmware: " + xhr.responseText);
+                if (uploadBtn) uploadBtn.disabled = false;
+            }
+        };
+
+        xhr.onerror = function() {
+            if (otaStatus) otaStatus.textContent = "Errore nell'aggiornamento";
+            alert("Errore durante l'aggiornamento del firmware");
+            if (uploadBtn) uploadBtn.disabled = false;
+        };
+
+        xhr.send(formData);
+    });
+    </script>
+</body>
+</html>

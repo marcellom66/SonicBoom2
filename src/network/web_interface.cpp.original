@@ -1,0 +1,986 @@
+/**
+ * web_interface.cpp
+ * Implementazione dell'interfaccia web unificata
+ */
+
+#include "web_interface.h"
+#include "storage_manager.h"
+#include "wifi_manager.h"
+#include "old_manager.h"
+#include "ota_manager.h"
+#include <WiFi.h>
+#include <functional>
+
+// Server web
+WebServer webServer(80);
+DNSServer dnsServer;
+
+String lastMessage = "";  // Messaggio da mostrare nella pagina
+bool lastMessageIsError = false;  // Tipo di messaggio
+
+// Dichiarazioni di funzioni esterne definite in storage_manager.cpp
+extern String getGroupName();
+extern bool isDefaultGroup();
+
+// Funzioni helper per la gestione della pagina
+
+
+// Template HTML unificato per interfaccia utente
+const char* unifiedPageTemplate = R"rawliteral(
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lampada WiFi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+            padding-bottom: 60px; /* Spazio per la debug console */
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 60px; /* Spazio aggiuntivo per la debug console */
+        }
+        h2 {
+            color: #333;
+            text-align: center;
+        }
+        .status-box {
+            background-color: #e8f5e9;
+            border: 1px solid #81c784;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .status-info {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        .status-info span {
+            font-weight: bold;
+        }
+        .connected {
+            color: #388e3c;
+        }
+        .disconnected {
+            color: #d32f2f;
+        }
+        .paired {
+            color: #1976d2;
+        }
+        .not-paired {
+            color: #f57c00;
+        }
+        .lovers-waiting {
+            color: #e91e63;
+            font-weight: bold;
+        }
+        .lovers-active {
+            color: #f44336;
+            font-weight: bold;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        @keyframes heartbeat {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .lovers-mode-info {
+            background-color: #fce4ec;
+            border-radius: 4px;
+            padding: 8px;
+            margin-top: 10px;
+            border-left: 3px solid #e91e63;
+        }
+        .lovers-timer {
+            font-size: 12px;
+            color: #616161;
+            font-style: italic;
+        }
+        .lovers-inactive {
+            color: #757575;
+            font-style: italic;
+        }
+        .debug-section {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 12px;
+            margin-top: 20px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            z-index: 1000;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+        .debug-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: nowrap;
+        }
+        .debug-toggle {
+            background-color: #757575;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            width: auto;
+            white-space: nowrap;
+            min-width: 60px;
+            margin-left: 10px;
+        }
+        .debug-toggle:hover {
+            background-color: #616161;
+        }
+        .debug-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .debug-table td {
+            padding: 6px 4px;
+            border-bottom: 1px solid #eee;
+        }
+        .debug-table td:first-child {
+            font-weight: bold;
+            width: 40%;
+        }
+        .status-on {
+            color: #388e3c;
+            font-weight: bold;
+        }
+        .status-off {
+            color: #757575;
+        }
+        .wifi-excellent {
+            color: #388e3c;
+            font-weight: bold;
+        }
+        .wifi-good {
+            color: #4caf50;
+        }
+        .wifi-fair {
+            color: #ff9800;
+        }
+        .wifi-poor {
+            color: #f57c00;
+        }
+        .wifi-bad {
+            color: #e53935;
+        }
+        .wifi-disconnected {
+            color: #d32f2f;
+            font-style: italic;
+        }
+        .waiting {
+            color: #ff9800;
+            font-style: italic;
+        }
+        .mqtt-log {
+            font-family: monospace;
+            font-size: 11px;
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+        .mqtt-in {
+            color: #2196f3;
+        }
+        .mqtt-out {
+            color: #f44336;
+        }
+        .info-box {
+            background-color: #e3f2fd;
+            border: 1px solid #90caf9;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-save {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-save:hover {
+            background-color: #45a049;
+        }
+        .btn-on {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-on:hover {
+            background-color: #45a049;
+        }
+        .btn-off {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn-off:hover {
+            background-color: #d32f2f;
+        }
+        .btn-reset {
+            background-color: #d32f2f;
+            color: white;
+        }
+        .btn-reset:hover {
+            background-color: #c62828;
+        }
+        .btn-wifi {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-wifi:hover {
+            background-color: #45a049;
+        }
+        .btn-group {
+            background-color: #9c27b0;
+            color: white;
+        }
+        .btn-group:hover {
+            background-color: #7b1fa2;
+        }
+        .section {
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+        .copy-btn {
+            display: inline-block;
+            padding: 2px 8px;
+            margin-left: 10px;
+            background-color: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            width: auto;
+        }
+        .copy-btn:hover {
+            background-color: #1565c0;
+        }
+        .tooltip {
+            display: none;
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 5px;
+            animation: fadeInOut 2s ease;
+            z-index: 100;
+        }
+        .password-container {
+            position: relative;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: #777;
+            font-weight: bold;
+            font-size: 16px;
+            width: auto;
+            padding: 0 5px;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        .hidden {
+            display: none;
+        }
+        .mode-switch {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .mode-switch a {
+            color: #1976d2;
+            text-decoration: none;
+        }
+        .mode-switch a:hover {
+            text-decoration: underline;
+        }
+        .group-section {
+            background-color: #f3e5f5;
+            border: 1px solid #ce93d8;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .group-controls {
+            display: flex;
+            gap: 10px;
+        }
+        .group-controls button {
+            flex: 1;
+        }
+        .button-group {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .ota-button {
+            background-color: #ff9800;
+        }
+        .ota-button:hover {
+            background-color: #f57c00;
+        }
+        .ota-active {
+            background-color: #e53935;
+        }
+        .ota-active:hover {
+            background-color: #d32f2f;
+        }
+        .container {
+            padding-bottom: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Lampada WiFi</h2>
+        
+        <!-- Messaggio stato iniziale - visibile solo se WiFi non configurato -->
+        <div class="info-box" style="%SHOW_INFO%">
+            Benvenuto nella configurazione iniziale della Lampada WiFi.
+            <br>Inserisci i dati della tua rete WiFi per iniziare.
+        </div>
+        
+        <!-- Sezione stato - visibile solo se configurata -->
+        <div class="status-box" id="statusBox" style="%SHOW_STATUS%">
+            <div class="status-info"><span>WiFi:</span> <span class="%WIFI_STATUS_CLASS%">%WIFI_STATUS%</span></div>
+            <div class="status-info"><span>SSID:</span> %WIFI_SSID%</div>
+            <div class="status-info"><span>IP:</span> %WIFI_IP%</div>
+            <div class="status-info"><span>MQTT:</span> <span class="%MQTT_STATUS_CLASS%">%MQTT_STATUS%</span></div>
+            <div class="status-info"><span>Stato Lampada:</span> %LAMP_STATE%</div>
+            %GROUP_INFO%
+            %LOVERS_MODE_INFO%
+            %DEBUG_INFO%
+        </div>
+        
+        <!-- Sezione configurazione WiFi - sempre visibile -->
+        <div class="section">
+            <h3>Configurazione WiFi</h3>
+            <form action="/connectwifi" method="POST">
+                <input type="text" name="ssid" placeholder="Nome WiFi (SSID)" required>
+                <div class="password-container">
+                    <input type="password" id="password" name="pass" placeholder="Password WiFi" required>
+                    <button type="button" class="toggle-password" onclick="togglePassword()">Mostra</button>
+                </div>
+                <button type="submit" class="btn-wifi">%WIFI_BUTTON_TEXT%</button>
+            </form>
+        </div>
+        
+        <!-- Sezione Gruppo - visibile solo se WiFi configurato -->
+        <div class="section group-section" style="%SHOW_PAIRING%">
+            <h3>Configurazione Gruppo</h3>
+            <form action="/group" method="POST">
+                <input type="text" name="groupName" placeholder="Nome del gruppo (es. Famiglia, Soggiorno)" value="%GROUP_NAME%" required>
+                <button type="submit" class="btn-group">Salva Gruppo</button>
+            </form>
+            <p style="font-size: 12px; margin-top: 10px;">
+                Tutte le lampade con lo stesso nome gruppo possono essere controllate insieme.
+            </p>
+            
+            <!-- Controlli di gruppo -->
+            <h4>Controllo di Gruppo</h4>
+            <p style="font-size: 12px; margin-bottom: 15px;">
+                Accendi o spegni tutte le lampade del gruppo "%GROUP_NAME%"
+            </p>
+            <div class="group-controls">
+                <form action="/toggle_group" method="POST">
+                    <input type="hidden" name="action" value="on">
+                    <button type="submit" class="btn-on">Accendi Tutte</button>
+                </form>
+                <form action="/toggle_group" method="POST">
+                    <input type="hidden" name="action" value="off">
+                    <button type="submit" class="btn-off">Spegni Tutte</button>
+                </form>
+            </div>
+            
+            <!-- Lista lampade online -->
+            <h4>Lampade Online</h4>
+            <p style="font-size: 12px; margin-bottom: 15px;">
+                Lampade attualmente connesse al gruppo "%GROUP_NAME%"
+            </p>
+            <div class="online-lamps">
+                %ONLINE_LAMPS_LIST%
+            </div>
+        </div>
+        
+        <!-- Sezione gestione - visibile solo se WiFi configurato -->
+        <div class="section" id="managementSection" style="%SHOW_MANAGEMENT%">
+            <h3>Gestione</h3>
+            <form action="/reset" method="POST" onsubmit="return confirm('Vuoi davvero resettare la lampada? Tutte le impostazioni verranno cancellate!');">
+                <button type="submit" class="btn-reset">Factory Reset</button>
+            </form>
+        </div>
+        
+        <div class="button-group">
+            <button class="%OTA_BUTTON_CLASS%" onclick="toggleOTA()">%OTA_BUTTON_TEXT%</button>
+        </div>
+    </div>
+    <script>
+        function togglePassword() {
+            var passwordField = document.getElementById("password");
+            var toggleBtn = document.querySelector(".toggle-password");
+            
+            if (passwordField.type === "password") {
+                passwordField.type = "text";
+                toggleBtn.textContent = "Nascondi";
+            } else {
+                passwordField.type = "password";
+                toggleBtn.textContent = "Mostra";
+            }
+        }
+        
+        function toggleOTA() {
+            fetch('/toggle-ota')
+                .then(response => response.text())
+                .then(state => {
+                    // Reload to update UI
+                    window.location.reload();
+                });
+        }
+        
+        function toggleDebug() {
+            var content = document.getElementById('debug-content');
+            var button = document.querySelector('.debug-toggle');
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                button.textContent = 'Nascondi';
+            } else {
+                content.style.display = 'none';
+                button.textContent = 'Mostra';
+            }
+        }
+
+        // Assicura che il contenuto debug sia nascosto all'inizio
+        document.addEventListener('DOMContentLoaded', function() {
+            var content = document.getElementById('debug-content');
+            if (content) {
+                content.style.display = 'none';
+                document.querySelector('.debug-toggle').textContent = 'Mostra';
+            }
+        });
+    </script>
+</body>
+</html>
+)rawliteral";
+
+/**
+ * Inizializza l'interfaccia web
+ */
+void setupWebInterface() {
+    Serial.println("Inizializzazione interfaccia web");
+    setupManagementServer();
+}
+
+/**
+ * Costruisce l'HTML per la sezione modalità innamorati
+ */
+String buildLoversModeInfoHTML() {
+    String html = "";
+    
+    if (isInLoversMode()) {
+        html += "<div class='lovers-mode-info'>";
+        html += "<h3>💕 Modalità Innamorati Attiva 💕</h3>";
+        
+        if (currentLampState == STATE_LOVERS_WAITING) {
+            html += "<p>In attesa del partner...</p>";
+        } else if (currentLampState == STATE_LOVERS_ACTIVE) {
+            html += "<p>Connessione stabilita! I vostri cuori battono insieme.</p>";
+        }
+        
+        html += "<p><button id='deactivateLoversBtn' class='button-lovers-stop'>Disattiva</button></p>";
+        html += "</div>";
+    }
+    
+    return html;
+}
+
+/**
+ * Costruisce l'HTML per il debug della lampada
+ */
+String buildLampDebugInfoHTML() {
+    String html = "";
+    
+    // Mostra status AP only mode
+    String apOnlyModeRow = "";
+    if (apOnlyModeActive) {
+        apOnlyModeRow = "<tr><td>Modalità AP Only:</td><td><span class='status-notice'>ATTIVA</span></td></tr>";
+    }
+    
+    // Genera classe CSS per lo stato del segnale WiFi
+    String wifiSignalClass = "status-offline";
+    String wifiSignalText = "Non disponibile";
+    
+    if (WiFi.status() == WL_CONNECTED) {
+        int rssi = WiFi.RSSI();
+        if (rssi > -60) {
+            wifiSignalClass = "status-strong";
+            wifiSignalText = "Ottimo (" + String(rssi) + " dBm)";
+        } else if (rssi > -70) {
+            wifiSignalClass = "status-good";
+            wifiSignalText = "Buono (" + String(rssi) + " dBm)";
+        } else if (rssi > -80) {
+            wifiSignalClass = "status-fair";
+            wifiSignalText = "Discreto (" + String(rssi) + " dBm)";
+        } else {
+            wifiSignalClass = "status-weak";
+            wifiSignalText = "Debole (" + String(rssi) + " dBm)";
+        }
+    }
+
+    html = "<div class='debug-section'>"
+           "<div class='debug-header'>"
+           "<h3 style='margin: 0;'>Informazioni di Sistema</h3>"
+           "<button class='debug-toggle' onclick='toggleDebug()'>Nascondi</button>"
+           "</div>"
+           "<div id='debug-content'>"
+           "<table class='debug-table'>"
+           "<tr><td>Stato lampada:</td><td><span class='" + String(lampState ? "status-on" : "status-off") + "'>" + 
+           String(lampState ? "ACCESA" : "SPENTA") + "</span></td></tr>"
+           "<tr><td>ID Lampada:</td><td>" + getLampId() + "</td></tr>"
+           "<tr><td>Nome gruppo:</td><td>" + getGroupName() + "</td></tr>"
+           "<tr><td>WiFi collegato:</td><td>" + String(WiFi.status() == WL_CONNECTED ? WiFi.SSID() : "Non connesso") + "</td></tr>"
+           "<tr><td>Segnale WiFi:</td><td class='" + wifiSignalClass + "'>" + wifiSignalText + "</td></tr>"
+           "<tr><td>IP WiFi:</td><td>" + (WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : "Non disponibile") + "</td></tr>"
+           "<tr><td>IP Access Point:</td><td>" + AP_IP.toString() + "</td></tr>"
+           // Rimossa voce MQTT
+           + apOnlyModeRow +
+           "</table>"
+           "</div>"
+           "</div>"
+           "<script>"
+           "function toggleDebug() {"
+           "  var content = document.getElementById('debug-content');"
+           "  var button = document.querySelector('.debug-toggle');"
+           "  if (content.style.display === 'none') {"
+           "    content.style.display = 'block';"
+           "    button.textContent = 'Nascondi';"
+           "  } else {"
+           "    content.style.display = 'none';"
+           "    button.textContent = 'Mostra';"
+           "  }"
+           "}"
+           "</script>";
+    
+    return html;
+}
+
+/**
+ * Elabora il template unificato inserendo i valori correnti
+ */
+String processUnifiedTemplate() {
+    String html = unifiedPageTemplate;
+    
+    // Stato lampada
+    String lampStateText = lampState ? "ACCESA" : "SPENTA";
+    
+    // Aggiungi info modalità innamorati
+    if (isInLoversMode()) {
+        String loversStateClass = "";
+        String loversStateText = "";
+        
+        if (currentLampState == STATE_LOVERS_WAITING) {
+            loversStateText = " (INNAMORATO IN ATTESA)";
+            loversStateClass = "lovers-waiting";
+        } else if (currentLampState == STATE_LOVERS_ACTIVE) {
+            loversStateText = " (BATTITO INSIEME)";
+            loversStateClass = "lovers-active";
+        }
+        
+        lampStateText += "<span class='" + loversStateClass + "'>" + loversStateText + "</span>";
+    }
+    
+    html.replace("%LAMP_STATE%", lampStateText);
+    
+    // Aggiungi sezione modalità innamorati
+    String loversModeInfo = buildLoversModeInfoHTML();
+    
+    // Stato OTA
+    bool otaState = isOTAEnabled();
+    String otaButtonText = otaState ? "Disattiva OTA" : "Attiva OTA";
+    String otaButtonClass = otaState ? "ota-button ota-active" : "ota-button";
+    html.replace("%OTA_BUTTON_TEXT%", otaButtonText);
+    html.replace("%OTA_BUTTON_CLASS%", otaButtonClass);
+    
+    // Stato WiFi e connettività
+    String wifiStatus = WiFi.status() == WL_CONNECTED ? "CONNESSO" : "NON CONNESSO";
+    String wifiStatusClass = WiFi.status() == WL_CONNECTED ? "connected" : "disconnected";
+    String wifiSsid = WiFi.status() == WL_CONNECTED ? WiFi.SSID() : "--";
+    String wifiIp = WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : "--";
+    
+    // Stato MQTT (disabilitato)
+    String mqttStatus = "DISABILITATO";
+    String mqttStatusClass = "disabled";
+    
+    // Mostra/nascondi sezione stato
+    bool isConfigured = isWiFiConfigured();
+    String showStatus = isConfigured ? "display:block" : "display:none";
+    
+    // Testo pulsante WiFi
+    String wifiButtonText = isConfigured ? "Aggiorna WiFi" : "Connetti";
+    
+    // Nome gruppo attuale
+    String groupName = getGroupName();
+    
+    // Aggiungi informazioni sulla modalità AP e bottone di riavvio
+    if (apOnlyModeActive) {
+        html += "<div class='alert alert-info mt-3'>";
+        html += "<h4>Modalità solo Access Point attiva</h4>";
+        html += "<p>La lampada è in modalità solo Access Point.<br>";
+        html += "Al riavvio, tenterà di connettersi al WiFi normalmente.<br>";
+        html += "Se dopo 30 secondi non riesce a connettersi, tornerà in modalità AP.</p>";
+        html += "<p><a href='/restart' class='btn btn-warning'>Riavvia dispositivo</a></p>";
+        html += "</div>";
+    } else if (!wifiConnected && isWiFiConfigured()) {
+        html += "<div class='alert alert-warning mt-3'>";
+        html += "<h4>Problemi di connessione WiFi</h4>";
+        html += "<p>La lampada non è riuscita a connettersi al WiFi configurato.<br>";
+        html += "Prova a riavviare il dispositivo per ripristinare la connessione.</p>";
+        html += "<p><a href='/restart' class='btn btn-warning'>Riavvia dispositivo</a></p>";
+        html += "</div>";
+    }
+    // Rimosso alert per problemi MQTT
+    
+    // Sostituzione segnaposti
+    html.replace("%SHOW_STATUS%", showStatus);
+    html.replace("%WIFI_STATUS%", wifiStatus);
+    html.replace("%WIFI_STATUS_CLASS%", wifiStatusClass);
+    html.replace("%WIFI_SSID%", wifiSsid);
+    html.replace("%WIFI_IP%", wifiIp);
+    html.replace("%MQTT_STATUS%", mqttStatus);
+    html.replace("%MQTT_STATUS_CLASS%", mqttStatusClass);
+    html.replace("%WIFI_BUTTON_TEXT%", wifiButtonText);
+    html.replace("%LAMP_STATE%", lampStateText);
+    html.replace("%PAIRED_INFO%", "");
+    
+    // Aggiungi informazioni sul gruppo
+    if (html.indexOf("%GROUP_INFO%") > 0) {
+        html.replace("%GROUP_INFO%", buildGroupInfoHTML());
+    }
+    
+    // Aggiungi la lista delle lampade online (in questa versione rimuoviamo questa funzionalità)
+    if (html.indexOf("%ONLINE_LAMPS_LIST%") > 0) {
+        html.replace("%ONLINE_LAMPS_LIST%", "<p>Funzionalità disponibile solo con MQTT abilitato</p>");
+    }
+    
+    // Sostituisci tutti i segnaposti GROUP_NAME con il nome del gruppo attuale
+    html.replace("%GROUP_NAME%", groupName);
+    
+    // Imposta la visibilità delle sezioni
+    String showPairing = isConfigured ? "display:block" : "display:none";
+    String showManagement = isConfigured ? "display:block" : "display:none";
+    String showInfo = isConfigured ? "display:none" : "display:block";
+    html.replace("%SHOW_PAIRING%", showPairing);
+    html.replace("%SHOW_MANAGEMENT%", showManagement);
+    html.replace("%SHOW_INFO%", showInfo);
+    
+    // Aggiungi sezione modalità innamorati
+    html.replace("%LOVERS_MODE_INFO%", loversModeInfo);
+    
+    // Aggiungi sezione debug
+    String debugInfo = buildLampDebugInfoHTML();
+    html.replace("%DEBUG_INFO%", debugInfo);
+    
+    return html;
+}
+
+/**
+ * Costruisce l'HTML con le informazioni sul gruppo corrente
+ */
+String buildGroupInfoHTML() {
+    String groupName = getGroupName();
+    String html = "<div class='group-info'>";
+    
+    // Verifica se è configurato in un gruppo
+    if (isDefaultGroup()) {
+        html += "<p><strong>Stato gruppo:</strong> Predefinito (";
+        html += "Gruppo Locale";
+        html += ")</p>";
+        html += "<p class='note'>MQTT disabilitato, funzionalità gruppo non disponibile.</p>";
+    } else {
+        html += "<p><strong>Gruppo:</strong> ";
+        html += groupName;
+        html += "</p>";
+    }
+    
+    html += "<p><strong>ID dispositivo:</strong> ";
+    html += getLampId();
+    html += "</p>";
+    
+    html += "</div>";
+    return html;
+}
+
+/**
+ * Costruisce l'HTML con la lista delle lampade online nel gruppo
+ * (Versione semplificata senza MQTT)
+ */
+String buildOnlineLampsListHTML() {
+    String html = "<div class='lamps-list'>";
+    
+    // Aggiungi stili per la tabella delle lampade
+    html += "<style>";
+    html += ".lamps-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }";
+    html += ".lamps-table th, .lamps-table td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }";
+    html += ".lamps-table th { background-color: #f3e5f5; }";
+    html += "</style>";
+    
+    // Crea la tabella delle lampade
+    html += "<table class='lamps-table'>";
+    html += "<tr><th>Nome</th><th>Stato</th></tr>";
+    
+    // Messaggio sulla funzionalità MQTT disabilitata
+    html += "<tr><td colspan='2'>Funzionalità di gruppo disabilitata (MQTT non attivo)</td></tr>";
+    
+    html += "</table>";
+    html += "</div>";
+    
+    return html;
+}
+
+/**
+ * Configura e avvia il server web di gestione
+ */
+void setupManagementServer() {
+    // Pagina principale - interfaccia unificata
+    webServer.on("/", HTTP_GET, []() {
+        String htmlPage = processUnifiedTemplate();
+        webServer.send(200, "text/html", htmlPage);
+    });
+    
+    // Endpoint per il riavvio del dispositivo
+    webServer.on("/restart", HTTP_GET, []() {
+        webServer.send(200, "text/html", "<html><body><h2>Riavvio in corso...</h2><p>La lampada si riavvierà tra pochi secondi. Dopo il riavvio la connessione MQTT verrà ristabilita automaticamente.</p><script>setTimeout(function(){window.location.href='/';}, 8000);</script></body></html>");
+        Serial.println("Riavvio richiesto dalla pagina web...");
+        delay(1000);
+        ESP.restart();
+    });
+    
+    // Endpoint per salvare configurazione WiFi
+    webServer.on("/save_wifi", HTTP_POST, []() {
+        String ssid = webServer.arg("ssid");
+        String password = webServer.arg("password");
+        
+        if (ssid.length() > 0) {
+            saveWiFiCredentials(ssid, password);
+            
+            // Reindirizza alla pagina principale
+            webServer.sendHeader("Location", "/", true);
+            webServer.send(302, "text/plain", "");
+            
+            // Riavvia il dispositivo per applicare nuova configurazione
+            delay(1000);
+            ESP.restart();
+        } else {
+            webServer.send(400, "text/plain", "SSID non valido");
+        }
+    });
+    
+    // Configurazione del gruppo
+    webServer.on("/group", HTTP_POST, []() {
+        String groupName = webServer.arg("groupName");
+        Serial.print("Impostazione gruppo: ");
+        Serial.println(groupName);
+        
+        // Salva il nome del gruppo (funzione da implementare)
+        saveGroupName(groupName);
+        
+        // MQTT disabilitato
+        /*
+        // Se siamo connessi a MQTT, riconnettiamoci per aggiornare le sottoscrizioni
+        if (mqttClient.connected()) {
+            mqttClient.disconnect();
+            delay(500);
+            connectToMQTT();
+        }
+        */
+        
+        // Risposta positiva
+        webServer.send(200, "text/html", "<html><body><h2>Gruppo configurato!</h2><p>Il nome del gruppo è stato salvato. MQTT è attualmente disabilitato.</p><p><a href='/'>Torna alla gestione</a></p></body></html>");
+    });
+    
+    // Accendi/Spegni il gruppo
+    webServer.on("/toggle_group", HTTP_POST, []() {
+        String action = webServer.arg("action"); // "on" o "off"
+        Serial.print("Comando di gruppo: ");
+        Serial.println(action);
+        
+        // Invia comando al gruppo (disabilitato)
+        // sendGroupCommand(action);
+        
+        // Aggiorna anche la lampada locale
+        if (action == "on") {
+            Serial.println("Accendo anche la lampada locale");
+            updateLampState(true, false); // Aggiorna senza inviare nuovamente MQTT
+        } else if (action == "off") {
+            Serial.println("Spengo anche la lampada locale");
+            updateLampState(false, false); // Aggiorna senza inviare nuovamente MQTT
+        }
+        
+        // Risposta positiva
+        webServer.send(200, "text/html", "<html><body><h2>Comando inviato!</h2><p>Comando '" + action + "' eseguito localmente. MQTT è disabilitato, quindi il comando non è stato inviato al gruppo.</p><p><a href='/'>Torna alla gestione</a></p></body></html>");
+    });
+    
+    // Configurazione WiFi unificata
+    webServer.on("/connectwifi", HTTP_POST, []() {
+        String ssid = webServer.arg("ssid");
+        String pass = webServer.arg("pass");
+        
+        Serial.print("Configurazione WiFi - SSID: ");
+        Serial.println(ssid);
+        
+        // Salvataggio credenziali in EEPROM
+        saveWiFiCredentials(ssid, pass);
+        
+        webServer.send(200, "text/html", "<html><body><h2>WiFi configurato!</h2><p>Le credenziali WiFi sono state salvate. Il dispositivo si riavvierà per applicare le modifiche.</p></body></html>");
+        delay(2000);
+        ESP.restart();
+    });
+    
+    // Factory reset
+    webServer.on("/reset", HTTP_POST, []() {
+        Serial.println("Richiesta factory reset");
+        
+        webServer.send(200, "text/html", "<html><body><h2>Reset in corso...</h2><p>La lampada verrà resettata e riavviata.</p></body></html>");
+        delay(1000);
+        
+        // Reset EEPROM e riavvio
+        factoryReset();
+        
+        // Riavvio dispositivo
+        delay(1000);
+        ESP.restart();
+    });
+    
+    // Handler per toggle stato lampada
+    webServer.on("/toggle", HTTP_GET, []() {
+        updateLampState(!lampState);
+        webServer.send(200, "text/plain", lampState ? "on" : "off");
+    });
+    
+    // Handler per attivare/disattivare OTA
+    webServer.on("/toggle-ota", HTTP_GET, []() {
+        if (isOTAEnabled()) {
+            disableOTA();
+            webServer.send(200, "text/plain", "ota-disabled");
+        } else {
+            enableOTA();
+            webServer.send(200, "text/plain", "ota-enabled");
+        }
+    });
+    
+    // Aggiungi route per impostare i nickname delle lampade
+    webServer.on("/set_nickname", HTTP_POST, []() {
+        String lampId = webServer.arg("lamp_id");
+        String nickname = webServer.arg("nickname");
+        
+        Serial.print("Impostazione nickname per lampada ");
+        Serial.print(lampId);
+        Serial.print(": ");
+        Serial.println(nickname);
+        
+        // Salva il nickname della lampada
+        saveLampNickname(lampId, nickname);
+        
+        // Risposta positiva
+        webServer.send(200, "text/html", "<html><body><h2>Nome assegnato!</h2><p>Il nome della lampada è stato salvato.</p><p><a href='/'>Torna alla gestione</a></p></body></html>");
+    });
+    
+    // Risposta di default per pagine non trovate - captive portal
+    webServer.onNotFound([]() {
+        webServer.sendHeader("Location", "/", true);
+        webServer.send(302, "text/plain", "");
+    });
+    
+    webServer.begin();
+    
+    Serial.print("Server web unificato avviato su SSID: ");
+    Serial.println(AP_SSID);
+}
+
+/**
+ * Gestisce le richieste del server web
+ */
+void handleWebServerRequests() {
+    webServer.handleClient();
+    dnsServer.processNextRequest();
+}
+
+// Funzione semplificata che non usa MQTT
+void saveLampNickname(String lampId, String nickname) {
+    Serial.print("Funzione saveLampNickname disabilitata (MQTT non attivo): ");
+    Serial.print(lampId);
+    Serial.print(" -> ");
+    Serial.println(nickname);
+}
+
+// Funzione vuota per il salvataggio del nome del gruppo
+void saveGroupName(String groupName) {
+    Serial.print("Funzione saveGroupName disabilitata (MQTT non attivo): ");
+    Serial.println(groupName);
+}
+
+// ... existing code ... 

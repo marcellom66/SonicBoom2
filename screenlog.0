@@ -1,0 +1,2444 @@
+ESP-ROM:esp32c6-20220919
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bc64
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080010e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800144
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080012e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800158
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800134
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800102
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800116
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40801644
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bba6
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bb6e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800126
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080013c
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bb6e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bb6e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800172
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800176
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080011e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800172
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800156
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080017e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080011c
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800124
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080017e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080011e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800108
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080011c
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800176
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40801394
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800122
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800132
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bba8
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800000
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080014a
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800132
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800128
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080010e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080011a
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800132
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bba6
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800172
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080012a
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bba6
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800136
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800180
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bb6a
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40801642
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800120
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bba6
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800158
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080011c
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bba6
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080015e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080012a
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800114
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080017e
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bb68
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080016c
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800136
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40801396
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40801644
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800180
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800114
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800102
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bba6
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazioESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080010a
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800138
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800122
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800120
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800114
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800124
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800122
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800168
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800150
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bba2
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800116
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800158
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080010c
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080010c
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40801396
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080011a
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080014c
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bb6c
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800152
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080013c
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bba4
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bba2
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bba6
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40801614
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800126
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080011a
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40801392
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4080bbba
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x8 (TG1_WDT_HPSYS),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40800158
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875720,len:0x1228
+load:0x4086c110,len:0xd9c
+load:0x4086e610,len:0x2f74
+entry 0x4086c110
+
+
+==== WiFi Lamp - ESP32-C6 ====
+Versione: 1.0.0
+Avvio in corso...
+Tentativo di disabilitazione watchdog...
+Task Watchdog Timer disabilitato
+NOTA: I watchdog hardware richiedono modifiche alla configurazione di build.
+Per disabilitarli completamente, modificare menuconfig o sdkconfig:
+- Disabilitare CONFIG_ESP_INT_WDT per Interrupt Watchdog
+- Disabilitare CONFIG_ESP_TASK_WDT_EN per Task Watchdog
+Inizializzazione GPIO...
+Inizializzazione GPIO...
+- Inizializzazione pin SPI
+- Inizializzazione pin sensori temperatura
+- Inizializzazione pin controllo alimentazione

@@ -1,0 +1,487 @@
+/**
+ * @file main_integration_example.cpp
+ * @brief Esempio di integrazione del Sistema di Ricarica nel main.cpp esistente
+ * @author Marcello Mangione
+ * @date 2024
+ * 
+ * Questo file mostra come integrare il SupercapCharger nel tuo progetto esistente,
+ * mantenendo la compatibilità con la struttura attuale e aggiungendo le nuove funzionalità.
+ */
+
+#include <Arduino.h>
+#include "core/config.h"
+#include "hardware/adc_manager.h"
+#include "hardware/mcp4161_manager.h"
+#include "hardware/gpio_manager.h"
+#include "hardware/lcd_display.h"
+#include "hardware/temp_sensor.h"
+#include "supercap_charger.h"
+
+// === OGGETTI GLOBALI ===
+
+// Manager hardware esistenti
+MCP4161Manager mcp_manager(PIN_CS1, PIN_CS2);
+SupercapCharger charger;
+
+// Flags di controllo
+bool charger_initialized = false;
+bool manual_control = false;
+bool display_debug = true;
+
+// Timing per operazioni periodiche
+unsigned long last_status_print = 0;
+unsigned long last_key_check = 0;
+unsigned long last_web_update = 0;
+
+// === CONFIGURAZIONE PERSONALIZZATA ===
+
+ChargerConfig createCustomConfig() {
+    ChargerConfig config;
+    
+    // Personalizza i parametri secondo le tue esigenze
+    config.target_voltage = 15.0f;           // Tensione target finale
+    config.precharge_voltage = 2.0f;         // Pre-carica minima per velocità
+    config.max_charge_current = 18.0f;       // Limitazione corrente per sicurezza
+    config.protection_current = 15.0f;       // Protezione più conservativa
+    config.max_temperature = 70.0f;          // Limite temperatura
+    config.voltage_increment = 0.5f;         // Incrementi tensione
+    config.voltage_update_interval = 45000;  // Aggiornamenti ogni 45 secondi
+    
+    return config;
+}
+
+// === SETUP ===
+
+void setup() {
+    Serial.begin(115200);
+    Serial.println("\n=== SONIC BOOM - Sistema di Ricarica Intelligente ===");
+    Serial.println("Firmware Version: " + String(FIRMWARE_VERSION));
+    
+    // Inizializzazione hardware esistente
+    Serial.println("Inizializzazione hardware...");
+    
+    // SPI per MCP4161
+    SPI.begin(PIN_SCLK, PIN_MISO, PIN_MOSI);
+    
+    // I2C per display (se presente)
+    Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
+    
+    // Inizializza MCP4161 Manager
+    if (!mcp_manager.begin(10.0f, PIN_ON_DC)) {
+        Serial.println("ERRORE: Inizializzazione MCP4161 fallita!");
+        return;
+    }
+    Serial.println("MCP4161 Manager inizializzato");
+    
+    // Inizializza sistema di ricarica con configurazione personalizzata
+    ChargerConfig custom_config = createCustomConfig();
+    if (!charger.begin(&mcp_manager, &custom_config)) {
+        Serial.println("ERRORE: Inizializzazione Sistema di Ricarica fallita!");
+        return;
+    }
+    
+    charger_initialized = true;
+    Serial.println("Sistema di Ricarica inizializzato con successo!");
+    
+    // Configurazione pulsanti
+    pinMode(PIN_KEY1, INPUT_PULLUP);
+    pinMode(PIN_KEY2, INPUT_PULLUP);
+    
+    // Display iniziale
+    printSystemStatus();
+    printHelp();
+    
+    Serial.println("\n=== Sistema pronto ===");
+}
+
+// === LOOP PRINCIPALE ===
+
+void loop() {
+    if (!charger_initialized) {
+        delay(1000);
+        return;
+    }
+    
+    // Aggiornamento continuo del sistema di ricarica
+    charger.update();
+    
+    // Gestione pulsanti e comandi
+    handleUserInput();
+    
+    // Stampa stato periodica
+    if (millis() - last_status_print > 5000) {
+        printSystemStatus();
+        last_status_print = millis();
+    }
+    
+    // Gestione comandi seriali
+    handleSerialCommands();
+    
+    // Aggiornamento interfaccia web (se implementata)
+    updateWebInterface();
+    
+    // Delay minimo per stabilità
+    delay(10);
+}
+
+// === GESTIONE INPUT UTENTE ===
+
+void handleUserInput() {
+    if (millis() - last_key_check < 200) return; // Debounce
+    
+    // KEY1: Toggle modalità automatica/manuale
+    if (digitalRead(PIN_KEY1) == LOW) {
+        manual_control = !manual_control;
+        charger.setAutoSourceSelection(!manual_control);
+        
+        Serial.println("\n=== MODALITÀ " + String(manual_control ? "MANUALE" : "AUTOMATICA") + " ===");
+        if (manual_control) {
+            Serial.println("Usa KEY2 per cambiare fonte o comandi seriali");
+        }
+        
+        last_key_check = millis();
+        delay(500); // Evita pressioni multiple
+    }
+    
+    // KEY2: In modalità manuale, cicla tra le fonti
+    if (digitalRead(PIN_KEY2) == LOW && manual_control) {
+        cyclePowerSource();
+        last_key_check = millis();
+        delay(500);
+    }
+}
+
+void cyclePowerSource() {
+    const ChargerStatus& status = charger.getStatus();
+    PowerSource current_source = status.active_source;
+    PowerSource next_source;
+    
+    // Cicla tra le fonti disponibili
+    switch (current_source) {
+        case SOURCE_NONE:
+            next_source = SOURCE_BATTERY;
+            break;
+        case SOURCE_BATTERY:
+            next_source = SOURCE_DC_CONV;
+            break;
+        case SOURCE_DC_CONV:
+            next_source = SOURCE_SOLAR;
+            break;
+        case SOURCE_SOLAR:
+            next_source = SOURCE_NONE;
+            break;
+        default:
+            next_source = SOURCE_NONE;
+            break;
+    }
+    
+    Serial.println("Cambio fonte manuale: " + powerSourceToString(current_source) + 
+                   " -> " + powerSourceToString(next_source));
+    
+    charger.forceSource(next_source);
+}
+
+// === GESTIONE COMANDI SERIALI ===
+
+void handleSerialCommands() {
+    if (!Serial.available()) return;
+    
+    String command = Serial.readStringUntil('\n');
+    command.trim();
+    command.toLowerCase();
+    
+    if (command == "help" || command == "h") {
+        printHelp();
+    }
+    else if (command == "status" || command == "s") {
+        printDetailedStatus();
+    }
+    else if (command == "start" || command == "charge") {
+        Serial.println("Avvio ricarica...");
+        if (charger.startCharging()) {
+            Serial.println("Ricarica avviata con successo");
+        } else {
+            Serial.println("ERRORE: Impossibile avviare ricarica");
+        }
+    }
+    else if (command == "stop") {
+        Serial.println("Arresto ricarica...");
+        charger.stopCharging(false);
+        Serial.println("Ricarica arrestata");
+    }
+    else if (command == "emergency" || command == "!") {
+        Serial.println("ARRESTO DI EMERGENZA!");
+        charger.stopCharging(true);
+    }
+    else if (command == "reset") {
+        Serial.println("Reset errori...");
+        if (charger.resetErrors()) {
+            Serial.println("Reset completato con successo");
+        } else {
+            Serial.println("Reset fallito - controllare hardware");
+        }
+    }
+    else if (command == "auto") {
+        manual_control = false;
+        charger.setAutoSourceSelection(true);
+        Serial.println("Modalità automatica abilitata");
+    }
+    else if (command == "manual") {
+        manual_control = true;
+        charger.setAutoSourceSelection(false);
+        Serial.println("Modalità manuale abilitata");
+    }
+    else if (command.startsWith("target ")) {
+        float new_target = command.substring(7).toFloat();
+        if (new_target > 0) {
+            if (charger.setTargetVoltage(new_target)) {
+                Serial.println("Nuova tensione target: " + String(new_target, 1) + "V");
+            } else {
+                Serial.println("ERRORE: Tensione non valida");
+            }
+        } else {
+            Serial.println("ERRORE: Formato comando: target <tensione>");
+        }
+    }
+    else if (command == "battery" || command == "batt") {
+        charger.forceSource(SOURCE_BATTERY);
+        Serial.println("Forzata carica da batteria");
+    }
+    else if (command == "dcdc" || command == "dc") {
+        charger.forceSource(SOURCE_DC_CONV);
+        Serial.println("Forzato convertitore DC/DC");
+    }
+    else if (command == "solar") {
+        charger.forceSource(SOURCE_SOLAR);
+        Serial.println("Forzata carica solare");
+    }
+    else if (command == "off" || command == "none") {
+        charger.forceSource(SOURCE_NONE);
+        Serial.println("Tutte le fonti disabilitate");
+    }
+    else if (command == "debug") {
+        display_debug = !display_debug;
+        Serial.println("Debug display: " + String(display_debug ? "ON" : "OFF"));
+    }
+    else if (command == "test") {
+        Serial.println("Esecuzione autodiagnostica...");
+        if (charger.performSelfTest()) {
+            Serial.println("Test completato con successo");
+        } else {
+            Serial.println("Test fallito - verificare hardware");
+        }
+    }
+    else if (command != "") {
+        Serial.println("Comando non riconosciuto: " + command);
+        Serial.println("Digita 'help' per la lista comandi");
+    }
+}
+
+// === FUNZIONI DI STAMPA E DISPLAY ===
+
+void printHelp() {
+    Serial.println("\n=== COMANDI DISPONIBILI ===");
+    Serial.println("help, h        - Mostra questa guida");
+    Serial.println("status, s      - Stato dettagliato sistema");
+    Serial.println("start, charge  - Avvia ricarica");
+    Serial.println("stop           - Arresta ricarica");
+    Serial.println("emergency, !   - Arresto di emergenza");
+    Serial.println("reset          - Reset errori");
+    Serial.println("auto           - Modalità automatica");
+    Serial.println("manual         - Modalità manuale");
+    Serial.println("target <V>     - Imposta tensione target");
+    Serial.println("battery, batt  - Forza carica batteria");
+    Serial.println("dcdc, dc       - Forza convertitore DC/DC");
+    Serial.println("solar          - Forza carica solare");
+    Serial.println("off, none      - Disabilita tutte le fonti");
+    Serial.println("debug          - Toggle debug display");
+    Serial.println("test           - Autodiagnostica");
+    Serial.println("\n=== PULSANTI FISICI ===");
+    Serial.println("KEY1           - Toggle Auto/Manuale");
+    Serial.println("KEY2           - Cicla fonti (in modalità manuale)");
+    Serial.println("================================\n");
+}
+
+void printSystemStatus() {
+    const ChargerStatus& status = charger.getStatus();
+    
+    Serial.println("\n=== STATO SISTEMA ===");
+    Serial.println("Stato: " + charger.getStateDescription());
+    Serial.println("Fonte: " + powerSourceToString(status.active_source));
+    Serial.println("Modalità: " + String(manual_control ? "MANUALE" : "AUTOMATICA"));
+    
+    if (status.error != ERROR_NONE) {
+        Serial.println("ERRORE: " + charger.getErrorDescription());
+    }
+    
+    Serial.println("\n--- TENSIONI ---");
+    Serial.println("Supercondensatori: " + String(status.supercap_voltage, 2) + "V");
+    Serial.println("Batteria:          " + String(status.battery_voltage, 2) + "V");
+    Serial.println("Solare:            " + String(status.solar_voltage, 2) + "V");
+    if (status.dcdc_enabled) {
+        Serial.println("Convertitore:      " + String(status.converter_voltage, 1) + "V");
+    }
+    
+    Serial.println("\n--- CORRENTE E PRESTAZIONI ---");
+    Serial.println("Corrente:          " + String(status.charge_current, 2) + "A");
+    Serial.println("Corrente filtrata: " + String(status.current_filtered, 2) + "A");
+    Serial.println("Temperatura:       " + String(status.temperature, 1) + "°C");
+    
+    if (status.efficiency > 0) {
+        Serial.println("Efficienza:        " + String(status.efficiency, 1) + "%");
+    }
+    
+    // Progresso carica
+    float charge_percent = charger.getChargePercentage();
+    Serial.println("Progresso:         " + String(charge_percent, 1) + "%");
+    
+    uint32_t time_remaining = charger.getEstimatedTimeToComplete();
+    if (time_remaining > 0) {
+        uint16_t minutes_remaining = time_remaining / 60;
+        Serial.println("Tempo stimato:     " + String(minutes_remaining) + " minuti");
+    }
+    
+    Serial.println("==================\n");
+}
+
+void printDetailedStatus() {
+    const ChargerStatus& status = charger.getStatus();
+    const ChargerConfig& config = charger.getConfig();
+    
+    Serial.println("\n=== STATO DETTAGLIATO ===");
+    
+    // Stato generale
+    Serial.println("Sistema inizializzato: " + String(charger_initialized ? "SI" : "NO"));
+    Serial.println("Ricarica attiva: " + String(status.active_source != SOURCE_NONE ? "SI" : "NO"));
+    Serial.println("Stato attuale: " + charger.getStateDescription());
+    Serial.println("Fonte attiva: " + powerSourceToString(status.active_source));
+    Serial.println("Modalità controllo: " + String(manual_control ? "MANUALE" : "AUTOMATICA"));
+    
+    // Errori
+    if (status.error != ERROR_NONE) {
+        Serial.println("ERRORE ATTIVO: " + charger.getErrorDescription());
+    }
+    
+    // Tensioni dettagliate
+    Serial.println("\n--- TENSIONI DETTAGLIATE ---");
+    Serial.println("Supercondensatori: " + String(status.supercap_voltage, 3) + "V");
+    Serial.println("Batteria servizi:  " + String(status.battery_voltage, 3) + "V");
+    Serial.println("Pannello solare:   " + String(status.solar_voltage, 3) + "V");
+    Serial.println("Target finale:     " + String(config.target_voltage, 1) + "V");
+    Serial.println("Target pre-carica: " + String(config.precharge_voltage, 1) + "V");
+    if (status.dcdc_enabled) {
+        Serial.println("Convertitore DC:   " + String(status.converter_voltage, 1) + "V");
+    }
+    
+    // Correnti e potenze
+    Serial.println("\n--- CORRENTI E POTENZE ---");
+    Serial.println("Corrente istantanea: " + String(status.charge_current, 3) + "A");
+    Serial.println("Corrente filtrata:   " + String(status.current_filtered, 3) + "A");
+    Serial.println("Limite corrente:     " + String(config.max_charge_current, 1) + "A");
+    Serial.println("Soglia protezione:   " + String(config.protection_current, 1) + "A");
+    
+    float power = status.supercap_voltage * status.charge_current;
+    Serial.println("Potenza istantanea:  " + String(power, 1) + "W");
+    
+    if (status.efficiency > 0) {
+        Serial.println("Efficienza:          " + String(status.efficiency, 2) + "%");
+    }
+    
+    // Temperature
+    Serial.println("\n--- TEMPERATURE ---");
+    Serial.println("Temperatura attuale: " + String(status.temperature, 2) + "°C");
+    Serial.println("Limite operativo:    " + String(config.max_temperature, 1) + "°C");
+    Serial.println("Limite emergenza:    " + String(config.emergency_temperature, 1) + "°C");
+    
+    // Stati controlli
+    Serial.println("\n--- CONTROLLI ATTIVI ---");
+    Serial.println("Batteria abilitata: " + String(status.battery_enabled ? "SI" : "NO"));
+    Serial.println("DC/DC abilitato:    " + String(status.dcdc_enabled ? "SI" : "NO"));
+    Serial.println("Solare abilitato:   " + String(status.solar_enabled ? "SI" : "NO"));
+    
+    // Timing e cicli
+    Serial.println("\n--- TIMING E STATISTICHE ---");
+    unsigned long elapsed = (millis() - status.state_start_time) / 1000;
+    Serial.println("Tempo stato attuale: " + String(elapsed) + " secondi");
+    Serial.println("Cicli di carica:     " + String(status.charge_cycles));
+    
+    uint32_t time_remaining = charger.getEstimatedTimeToComplete();
+    if (time_remaining > 0) {
+        uint16_t hours = time_remaining / 3600;
+        uint16_t minutes = (time_remaining % 3600) / 60;
+        Serial.println("Tempo stimato:       " + String(hours) + "h " + String(minutes) + "m");
+    }
+    
+    float charge_percent = charger.getChargePercentage();
+    Serial.println("Progresso carica:    " + String(charge_percent, 2) + "%");
+    
+    Serial.println("========================\n");
+}
+
+String powerSourceToString(PowerSource source) {
+    switch (source) {
+        case SOURCE_NONE: return "Nessuna";
+        case SOURCE_BATTERY: return "Batteria";
+        case SOURCE_DC_CONV: return "DC/DC";
+        case SOURCE_SOLAR: return "Solare";
+        default: return "Sconosciuta";
+    }
+}
+
+// === AGGIORNAMENTO INTERFACCIA WEB ===
+
+void updateWebInterface() {
+    // Placeholder per futura implementazione web
+    // Potresti aggiungere qui l'aggiornamento di una pagina web
+    // che mostra lo stato del sistema di ricarica
+    
+    if (millis() - last_web_update > WEB_UPDATE_MS) {
+        // Qui potresti inviare dati via WebSocket, MQTT, etc.
+        last_web_update = millis();
+    }
+}
+
+// === FUNZIONI DI UTILITÀ AGGIUNTIVE ===
+
+void handleCriticalError() {
+    Serial.println("\n!!! ERRORE CRITICO RILEVATO !!!");
+    Serial.println("Arresto di emergenza di tutte le funzioni");
+    
+    // Disabilita tutto
+    charger.stopCharging(true);
+    
+    // Loop di sicurezza
+    while (true) {
+        Serial.println("Sistema in modalità sicurezza - Reset necessario");
+        delay(5000);
+    }
+}
+
+void performPeriodicMaintenance() {
+    // Questa funzione può essere chiamata periodicamente per
+    // manutenzione automatica del sistema
+    static unsigned long last_maintenance = 0;
+    
+    if (millis() - last_maintenance > 3600000) { // Ogni ora
+        Serial.println("Manutenzione periodica del sistema...");
+        
+        // Verifica stato generale
+        if (!charger.performSelfTest()) {
+            Serial.println("WARNING: Autodiagnostica periodica fallita");
+        }
+        
+        last_maintenance = millis();
+    }
+}
+
+// === GESTIONE INTERRUPT (Opzionale) ===
+
+// Se necessario, puoi aggiungere gestione interrupt per emergenze
+/*
+void IRAM_ATTR emergencyStopISR() {
+    // Arresto immediato in caso di interrupt di emergenza
+    digitalWrite(PIN_ON_BATT, LOW);
+    digitalWrite(PIN_ON_DC, LOW);
+    digitalWrite(PIN_ON_SOLAR, LOW);
+}
+*/

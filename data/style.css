@@ -1,0 +1,676 @@
+/**
+ * @file style.css
+ * @brief Foglio di stile professionale per interfaccia SonicBoom
+ * @details Restyling moderno: colori tech, ombre profonde, card glass, pulsanti gradient, micro-interazioni, tema scuro ottimizzato.
+ */
+
+/**
+ * @brief Variabili CSS per il tema di colore e le impostazioni di stile generali
+ */
+:root {
+  --primary: #22304a;
+  --secondary: #3fa9f5;
+  --success: #27ae60;
+  --danger: #e74c3c;
+  --warning: #f39c12;
+  --info: #2980b9;
+  --light: #f7fafd;
+  --dark: #1a2233;
+  --grey: #b0b8c1;
+  --highlight: #3fa9f5;
+  --glass: rgba(255,255,255,0.7);
+  --glass-dark: rgba(34,48,74,0.7);
+  --border-radius: 14px;
+  --card-shadow: 0 8px 32px 0 rgba(34,48,74,0.18);
+  --transition-speed: 0.25s;
+  --gradient: linear-gradient(90deg, #3fa9f5 0%, #22304a 100%);
+  --background-light: #f7fafd;
+  --background-dark: #232b3e;
+  --border-color: #e0e6ed;
+}
+
+/**
+ * @brief Reset CSS base
+ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/**
+ * @brief Stile base del corpo della pagina
+ */
+body {
+  font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--background-light);
+  color: var(--dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  transition: background var(--transition-speed), color var(--transition-speed);
+}
+
+/**
+ * @brief Contenitore principale che limita la larghezza e centra il contenuto
+ */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/**
+ * @brief Stili per l'intestazione della pagina
+ * 
+ * Include il logo del sistema e l'indicatore di connessione
+ */
+.header {
+  background: var(--gradient);
+  color: #fff;
+  padding: 22px 0 16px 0;
+  box-shadow: 0 4px 16px rgba(34,48,74,0.08);
+  border-radius: 0 0 var(--border-radius) var(--border-radius);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+}
+
+.logo h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 8px rgba(34,48,74,0.08);
+}
+
+.tagline {
+  font-size: 1rem;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/**
+ * @brief Indicatore di stato della connessione WebSocket
+ */
+.connection {
+  display: flex;
+  align-items: center;
+  font-size: 1rem;
+  gap: 8px;
+}
+
+.indicator {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #e74c3c;
+  margin-right: 8px;
+  box-shadow: 0 0 8px rgba(231,76,60,0.15);
+  transition: background 0.3s;
+}
+
+.indicator.connected {
+  background: var(--success);
+  box-shadow: 0 0 12px rgba(39,174,96,0.18);
+}
+
+.indicator.connecting {
+  background: var(--warning);
+  animation: pulse 1s infinite;
+}
+
+/**
+ * @brief Barra di stato che mostra informazioni sul sistema in tempo reale
+ */
+.status-bar {
+  background: var(--primary);
+  color: #fff;
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 1rem;
+  border-radius: 0 0 var(--border-radius) var(--border-radius);
+  box-shadow: 0 2px 8px rgba(34,48,74,0.06);
+  margin-bottom: 8px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-label {
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.status-value {
+  background: rgba(255,255,255,0.13);
+  padding: 4px 12px;
+  border-radius: 6px;
+  min-width: 80px;
+  text-align: center;
+  font-weight: 500;
+  font-size: 1.05em;
+}
+
+/**
+ * @brief Contenitore principale per il contenuto della pagina
+ */
+.main-content {
+  flex: 1;
+  padding: 32px 0 16px 0;
+}
+
+/**
+ * @brief Layout della dashboard con grid responsive
+ */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 28px;
+  margin-bottom: 32px;
+}
+
+/**
+ * @brief Stile semplificato delle card per performance ottimali
+ */
+.card {
+  background: var(--glass);
+  border-radius: var(--border-radius);
+  box-shadow: var(--card-shadow);
+  padding: 28px 24px 22px 24px;
+  border: 1.5px solid rgba(34,48,74,0.07);
+  position: relative;
+}
+
+.card:hover {
+  box-shadow: 0 8px 16px rgba(34,48,74,0.12);
+}
+
+.card-title {
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid #e6eaf1;
+  font-size: 1.35rem;
+  color: var(--primary);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/**
+ * @brief Layout per i componenti che mostrano letture e misurazioni
+ */
+.readings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 18px;
+}
+
+.reading {
+  background: rgba(63,169,245,0.07);
+  border-radius: var(--border-radius);
+  padding: 14px 8px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(34,48,74,0.04);
+  font-size: 1.08em;
+}
+
+.reading:hover {
+  box-shadow: 0 4px 12px rgba(63,169,245,0.1);
+}
+
+.reading-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--grey);
+  margin-bottom: 4px;
+}
+
+.reading-value {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--primary);
+  transition: background-color 0.3s ease;
+}
+
+.reading-value.updated {
+  background-color: rgba(63,169,245,0.2);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+
+/**
+ * @brief Stili per i gruppi di controlli utente (sliders, input)
+ */
+.control-group {
+  margin-bottom: 18px;
+}
+
+.control-group:last-child {
+  margin-bottom: 0;
+}
+
+.control-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/**
+ * @brief Personalizzazione dei controlli a cursore (range)
+ */
+input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #e0e0e0 0%, #b0b8c1 100%);
+  outline: none;
+  margin: 10px 0;
+  transition: background 0.2s;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--secondary);
+  box-shadow: 0 2px 8px rgba(63,169,245,0.18);
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+input[type="range"]:focus::-webkit-slider-thumb,
+input[type="range"]::-webkit-slider-thumb:hover {
+  background: #217dbb;
+  box-shadow: 0 4px 16px rgba(33,125,187,0.18);
+}
+
+/**
+ * @brief Stili per pulsanti e gruppi di pulsanti
+ */
+.button-group {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 12px 22px;
+  border: none;
+  border-radius: var(--border-radius);
+  background: var(--gradient);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.08em;
+  min-width: 100px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(34,48,74,0.08);
+  outline: none;
+}
+
+.btn:hover, .btn:focus {
+  background: linear-gradient(90deg, #22304a 0%, #3fa9f5 100%);
+  box-shadow: 0 4px 12px rgba(63,169,245,0.1);
+}
+
+.btn.active {
+  background: var(--secondary);
+  color: #fff;
+}
+
+/**
+ * @brief Varianti colorate dei pulsanti per differenti azioni
+ */
+.btn-success {
+  background: linear-gradient(90deg, #27ae60 0%, #219150 100%);
+}
+
+.btn-success:hover {
+  background: linear-gradient(90deg, #219150 0%, #27ae60 100%);
+}
+
+.btn-danger {
+  background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.btn-danger:hover {
+  background: linear-gradient(90deg, #c0392b 0%, #e74c3c 100%);
+}
+
+.btn-warning {
+  background: linear-gradient(90deg, #f39c12 0%, #e67e22 100%);
+  color: #fff;
+}
+
+.btn-warning:hover {
+  background: linear-gradient(90deg, #e67e22 0%, #f39c12 100%);
+}
+
+/**
+ * @brief Stile del piè di pagina
+ */
+.footer {
+  background: var(--primary);
+  color: #fff;
+  text-align: center;
+  padding: 18px 0 14px 0;
+  margin-top: auto;
+  font-size: 1rem;
+  border-radius: var(--border-radius) var(--border-radius) 0 0;
+  box-shadow: 0 -2px 8px rgba(34,48,74,0.06);
+}
+
+/**
+ * @brief Media query per design responsive
+ */
+@media (max-width: 900px) {
+  .dashboard { grid-template-columns: 1fr; }
+  .header-content { flex-direction: column; gap: 12px; text-align: center; }
+  .status-bar { flex-direction: column; gap: 8px; }
+}
+
+@media (max-width: 600px) {
+  html { font-size: 15px; }
+  .container { padding: 0 6px; }
+  .dashboard { gap: 12px; }
+  .card { padding: 14px 8px; }
+  .header-content { padding: 0 6px; }
+  .status-bar { padding: 8px 6px; }
+  .footer { padding: 12px 0 10px 0; font-size: 0.95em; }
+  .message-container { width: 98vw; right: 1vw; top: 12px; }
+}
+
+/**
+ * @brief Media query per smartphone piccoli (iPhone SE, Galaxy S, etc.)
+ */
+@media (max-width: 480px) {
+  html { font-size: 14px; }
+  .container { 
+    padding: 0 4px; 
+    max-width: 100vw;
+  }
+  .header {
+    padding: 16px 0 12px 0;
+    border-radius: 0;
+  }
+  .header-content {
+    padding: 0 8px;
+  }
+  .logo h1 {
+    font-size: 1.8rem;
+  }
+  .tagline {
+    font-size: 0.9rem;
+  }
+  .status-bar {
+    padding: 6px 8px;
+    border-radius: 0;
+    margin-bottom: 4px;
+  }
+  .main-content {
+    padding: 16px 0 8px 0;
+  }
+  .dashboard {
+    gap: 8px;
+  }
+  .card {
+    padding: 12px 8px;
+    border-radius: 8px;
+  }
+  .card-title {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+  }
+  .readings-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .reading {
+    padding: 8px;
+  }
+  .reading-label {
+    font-size: 0.8rem;
+  }
+  .reading-value {
+    font-size: 1.1rem;
+  }
+  .button-group {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .btn {
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    min-height: 44px; /* Touch target iOS/Android */
+  }
+  .control-group label {
+    font-size: 0.9rem;
+  }
+  input[type="range"] {
+    height: 6px;
+  }
+  .ota-update {
+    grid-column: span 1;
+  }
+  .ota-info {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .file-upload input[type="file"] {
+    padding: 8px;
+    font-size: 0.9rem;
+  }
+  .footer {
+    border-radius: 0;
+    padding: 10px 0 8px 0;
+    font-size: 0.85rem;
+  }
+}
+
+/**
+ * @brief Media query per dispositivi ultra-compatti (iPhone SE 1st gen, etc.)
+ */
+@media (max-width: 375px) {
+  html { font-size: 13px; }
+  .container { padding: 0 2px; }
+  .header-content { padding: 0 4px; }
+  .logo h1 { font-size: 1.6rem; }
+  .tagline { font-size: 0.8rem; }
+  .status-bar { padding: 4px 6px; }
+  .card { padding: 10px 6px; }
+  .readings-grid { 
+    grid-template-columns: 1fr 1fr;
+    gap: 6px; 
+  }
+  .reading {
+    padding: 6px;
+  }
+  .reading-label { font-size: 0.75rem; }
+  .reading-value { font-size: 1rem; }
+  .message-container { width: 99vw; right: 0.5vw; }
+}
+
+/**
+ * @brief Stili per stati specifici dei valori
+ */
+.warning-value {
+  color: var(--warning);
+}
+
+.error-value {
+  color: var(--danger);
+}
+
+/**
+ * @brief Animazione per l'indicatore di connessione
+ */
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/**
+ * @brief Supporto per tema scuro tramite preferenze del sistema
+ */
+@media (prefers-color-scheme: dark) {
+  body { background: var(--background-dark); color: #f5f5f5; }
+  .container { background: none; }
+  .header, .footer { background: #1a2233; color: #fff; }
+  .card, .ota-update { background: var(--glass-dark); color: #fff; border: 1.5px solid rgba(255,255,255,0.08); }
+  .card-title { color: #fff; border-bottom-color: #444; }
+  .reading { background: rgba(63,169,245,0.13); }
+  .reading-label { color: #b0b8c1; }
+  .reading-value { color: #fff; }
+  .status-bar { background: #232b3e; color: #fff; }
+  .status-value { background: rgba(255,255,255,0.09); color: #fff; }
+  .btn, .btn-success, .btn-danger, .btn-warning { color: #fff; }
+  .message { background: var(--glass-dark); color: #fff; }
+  .message.info { color: #3fa9f5; }
+  .message.success { color: #27ae60; }
+  .message.warning { color: #f39c12; }
+  .message.error { color: #e74c3c; }
+  .progress-container { background: rgba(63,169,245,0.18); }
+  .file-upload input[type="file"] { background: #232b3e; color: #fff; border-color: #444; }
+}
+
+/**
+ * @brief Ottimizzazioni mobile per tema scuro
+ */
+@media (max-width: 480px) and (prefers-color-scheme: dark) {
+  .header, .status-bar, .footer {
+    border-radius: 0;
+  }
+  .card {
+    background: rgba(34,48,74,0.85);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+}
+
+/* Stili per la sezione OTA Update */
+.ota-update {
+    grid-column: span 2;
+    background: rgba(255,255,255,0.92);
+    box-shadow: 0 2px 8px rgba(63,169,245,0.08);
+}
+
+.ota-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-label {
+    font-size: 0.92rem;
+    color: var(--grey);
+    margin-bottom: 4px;
+}
+
+.info-value {
+    font-size: 1.08rem;
+    font-weight: 700;
+}
+
+.progress-container {
+    width: 100%;
+    height: 22px;
+    background: rgba(63,169,245,0.09);
+    border-radius: 12px;
+    margin-bottom: 18px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(34,48,74,0.07);
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--gradient);
+    width: 0%;
+    transition: width 0.3s ease-in-out;
+}
+
+.file-upload {
+    margin-bottom: 18px;
+}
+
+.file-upload label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1rem;
+    color: var(--primary);
+}
+
+.file-upload input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 6px;
+    background: #f7fafd;
+    font-size: 1em;
+}
+
+/* Stili per i messaggi di notifica */
+.message-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    width: 340px;
+    z-index: 9999;
+}
+
+.message {
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(34,48,74,0.18);
+    position: relative;
+    animation: slidein 0.3s ease-out;
+    font-size: 1.08em;
+    font-weight: 500;
+    background: var(--glass);
+    color: var(--primary);
+    border-left: 5px solid var(--info);
+}
+
+@keyframes slidein {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.message.info { border-left-color: var(--info); color: var(--info); }
+.message.success { border-left-color: var(--success); color: var(--success); }
+.message.warning { border-left-color: var(--warning); color: var(--warning); }
+.message.error { border-left-color: var(--danger); color: var(--danger); }
+.close-btn {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--grey);
+    background: none;
+    border: none;
+}

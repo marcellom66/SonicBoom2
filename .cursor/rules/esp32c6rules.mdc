@@ -1,0 +1,7 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+non caricare mai il programma su esp32c6
+non eseguire mai il comando pio run --target upload 

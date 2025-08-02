@@ -1,0 +1,575 @@
+/**
+ * @file charger_logger_diagnostics.h
+ * @brief Sistema di Logging e Diagnostica Avanzata per Ricarica Supercondensatori
+ * @author Marcello Mangione
+ * @date 2024
+ * 
+ * Sistema completo di logging, diagnostica e debugging per il progetto SonicBoom:
+ * - Logging su SD card con rotazione file
+ * - Diagnostica hardware avanzata
+ * - Monitoring prestazioni in tempo reale
+ * - Esportazione dati per analisi
+ * - Sistema di alert e notifiche
+ * - Backup automatico configurazioni
+ */
+
+#ifndef CHARGER_LOGGER_DIAGNOSTICS_H
+#define CHARGER_LOGGER_DIAGNOSTICS_H
+
+#include <Arduino.h>
+#include <FS.h>
+#include <SD.h>
+#include <WiFi.h>
+#include <HTTPClient.h>
+#include <ArduinoJson.h>
+#include <time.h>
+#include "supercap_charger.h"
+#include "charger_display_ui.h"
+
+/**
+ * @brief Livelli di logging
+ */
+enum LogLevel {
+    LOG_DEBUG = 0,    // Debug dettagliato
+    LOG_INFO = 1,     // Informazioni generali
+    LOG_WARNING = 2,  // Avvisi
+    LOG_ERROR = 3,    // Errori
+    LOG_CRITICAL = 4  // Errori critici
+};
+
+/**
+ * @brief Tipi di log entry
+ */
+enum LogType {
+    LOG_SYSTEM,       // Eventi di sistema
+    LOG_CHARGING,     // Eventi di ricarica
+    LOG_PROTECTION,   // Attivazione protezioni
+    LOG_CALIBRATION,  // Calibrazioni
+    LOG_USER,         // Azioni utente
+    LOG_NETWORK,      // Eventi di rete
+    LOG_HARDWARE,     // Eventi hardware
+    LOG_PERFORMANCE   // Metriche prestazioni
+};
+
+/**
+ * @brief Struttura per una voce di log
+ */
+struct LogEntry {
+    unsigned long timestamp;
+    LogLevel level;
+    LogType type;
+    String component;
+    String message;
+    float value1;
+    float value2;
+    float value3;
+    uint16_t error_code;
+};
+
+/**
+ * @brief Struttura per metriche prestazioni
+ */
+struct PerformanceMetrics {
+    // CPU e memoria
+    uint32_t free_heap;
+    uint32_t min_free_heap;
+    uint8_t cpu_usage_percent;
+    
+    // Timing operazioni
+    uint32_t loop_time_avg_us;
+    uint32_t loop_time_max_us;
+    uint32_t adc_read_time_us;
+    uint32_t display_update_time_us;
+    uint32_t mcp_command_time_us;
+    
+    // Contatori eventi
+    uint32_t successful_operations;
+    uint32_t failed_operations;
+    uint32_t protection_activations;
+    uint32_t user_interactions;
+    
+    // Network
+    int32_t wifi_rssi;
+    uint32_t bytes_sent;
+    uint32_t bytes_received;
+    
+    // Storage
+    uint32_t log_entries_written;
+    uint32_t sd_write_errors;
+    float sd_usage_percent;
+};
+
+/**
+ * @brief Configurazione sistema di logging
+ */
+struct LoggerConfig {
+    bool sd_logging_enabled = true;
+    bool serial_logging_enabled = true;
+    bool network_logging_enabled = false;
+    LogLevel min_log_level = LOG_INFO;
+    
+    // File logging
+    String log_directory = "/logs";
+    String log_filename_prefix = "sonic_boom";
+    uint32_t max_log_file_size = 1048576; // 1MB
+    uint8_t max_log_files = 10;
+    bool auto_rotate_logs = true;
+    
+    // Network logging
+    String remote_log_server = "";
+    uint16_t remote_log_port = 514;
+    String api_key = "";
+    
+    // Diagnostica
+    bool auto_diagnostics = true;
+    uint32_t diagnostics_interval = 300000; // 5 minuti
+    bool performance_monitoring = true;
+    
+    // Alert
+    bool email_alerts = false;
+    bool webhook_alerts = false;
+    String alert_webhook_url = "";
+    String alert_email = "";
+};
+
+/**
+ * @brief Classe principale per logging e diagnostica
+ */
+class ChargerLogger {
+public:
+    /**
+     * @brief Costruttore
+     * @param charger_ptr Puntatore al sistema di ricarica
+     * @param ui_ptr Puntatore all'interfaccia utente
+     */
+    ChargerLogger(SupercapCharger* charger_ptr, ChargerDisplayUI* ui_ptr = nullptr);
+    
+    /**
+     * @brief Inizializza il sistema di logging
+     * @param config Configurazione personalizzata
+     * @return true se inizializzazione riuscita
+     */
+    bool begin(const LoggerConfig* config = nullptr);
+    
+    /**
+     * @brief Aggiornamento principale (chiamare nel loop)
+     */
+    void update();
+    
+    // === FUNZIONI DI LOGGING ===
+    
+    /**
+     * @brief Log generico
+     * @param level Livello di log
+     * @param type Tipo di log
+     * @param component Componente che genera il log
+     * @param message Messaggio
+     * @param value Valore numerico opzionale
+     */
+    void log(LogLevel level, LogType type, const String& component, const String& message, float value = 0.0f);
+    
+    /**
+     * @brief Log debug
+     */
+    void logDebug(const String& component, const String& message, float value = 0.0f);
+    
+    /**
+     * @brief Log info
+     */
+    void logInfo(const String& component, const String& message, float value = 0.0f);
+    
+    /**
+     * @brief Log warning
+     */
+    void logWarning(const String& component, const String& message, float value = 0.0f);
+    
+    /**
+     * @brief Log error
+     */
+    void logError(const String& component, const String& message, float value = 0.0f);
+    
+    /**
+     * @brief Log critical
+     */
+    void logCritical(const String& component, const String& message, float value = 0.0f);
+    
+    /**
+     * @brief Log evento di ricarica con tutti i parametri
+     */
+    void logChargingEvent(const String& event, const ChargerStatus& status);
+    
+    /**
+     * @brief Log attivazione protezione
+     */
+    void logProtectionEvent(ChargerError error, float trigger_value, const String& action);
+    
+    /**
+     * @brief Log azione utente
+     */
+    void logUserAction(const String& action, const String& details = "");
+    
+    // === DIAGNOSTICA HARDWARE ===
+    
+    /**
+     * @brief Esegue diagnostica completa del sistema
+     * @return true se tutti i test passano
+     */
+    bool runFullDiagnostics();
+    
+    /**
+     * @brief Test specifico ADC
+     * @return true se test passato
+     */
+    bool testADCSystem();
+    
+    /**
+     * @brief Test specifico MCP4161
+     * @return true se test passato
+     */
+    bool testMCP4161System();
+    
+    /**
+     * @brief Test GPIO e controlli
+     * @return true se test passato
+     */
+    bool testGPIOSystem();
+    
+    /**
+     * @brief Test comunicazioni (I2C, SPI)
+     * @return true se test passato
+     */
+    bool testCommunications();
+    
+    /**
+     * @brief Test sensori temperatura
+     * @return true se test passato
+     */
+    bool testTemperatureSensors();
+    
+    /**
+     * @brief Test memoria e storage
+     * @return true se test passato
+     */
+    bool testMemoryStorage();
+    
+    // === MONITORAGGIO PRESTAZIONI ===
+    
+    /**
+     * @brief Avvia monitoraggio timing operazione
+     * @param operation_name Nome operazione
+     */
+    void startTimingOperation(const String& operation_name);
+    
+    /**
+     * @brief Termina monitoraggio timing
+     * @param operation_name Nome operazione
+     * @return Tempo in microsecondi
+     */
+    uint32_t endTimingOperation(const String& operation_name);
+    
+    /**
+     * @brief Aggiorna metriche prestazioni
+     */
+    void updatePerformanceMetrics();
+    
+    /**
+     * @brief Ottieni metriche correnti
+     * @return Struct con metriche
+     */
+    const PerformanceMetrics& getPerformanceMetrics() const;
+    
+    /**
+     * @brief Log metriche prestazioni
+     */
+    void logPerformanceMetrics();
+    
+    // === GESTIONE FILE E STORAGE ===
+    
+    /**
+     * @brief Inizializza SD card
+     * @return true se inizializzazione riuscita
+     */
+    bool initSDCard();
+    
+    /**
+     * @brief Ruota file di log (crea nuovo file)
+     * @return true se rotazione riuscita
+     */
+    bool rotateLogFiles();
+    
+    /**
+     * @brief Esporta logs in formato CSV
+     * @param filename Nome file destinazione
+     * @param start_time Timestamp inizio
+     * @param end_time Timestamp fine
+     * @return true se esportazione riuscita
+     */
+    bool exportLogsToCSV(const String& filename, unsigned long start_time = 0, unsigned long end_time = 0);
+    
+    /**
+     * @brief Esporta configurazione sistema
+     * @param filename Nome file destinazione
+     * @return true se esportazione riuscita
+     */
+    bool exportSystemConfig(const String& filename);
+    
+    /**
+     * @brief Importa configurazione sistema
+     * @param filename Nome file sorgente
+     * @return true se importazione riuscita
+     */
+    bool importSystemConfig(const String& filename);
+    
+    /**
+     * @brief Backup completo sistema
+     * @param backup_name Nome backup
+     * @return true se backup riuscito
+     */
+    bool createSystemBackup(const String& backup_name);
+    
+    /**
+     * @brief Ripristina backup sistema
+     * @param backup_name Nome backup
+     * @return true se ripristino riuscito
+     */
+    bool restoreSystemBackup(const String& backup_name);
+    
+    // === NETWORK E REMOTE LOGGING ===
+    
+    /**
+     * @brief Invia log al server remoto
+     * @param entry Entry di log da inviare
+     * @return true se invio riuscito
+     */
+    bool sendLogToRemoteServer(const LogEntry& entry);
+    
+    /**
+     * @brief Invia alert via webhook
+     * @param level Livello alert
+     * @param message Messaggio alert
+     * @return true se invio riuscito
+     */
+    bool sendWebhookAlert(LogLevel level, const String& message);
+    
+    /**
+     * @brief Sincronizza logs con server remoto
+     * @return true se sincronizzazione riuscita
+     */
+    bool syncLogsWithRemoteServer();
+    
+    // === UTILITÀ E CONFIGURAZIONE ===
+    
+    /**
+     * @brief Imposta nuovo livello minimo di log
+     * @param level Nuovo livello
+     */
+    void setMinLogLevel(LogLevel level);
+    
+    /**
+     * @brief Abilita/disabilita tipo di logging
+     * @param serial_enabled Log su seriale
+     * @param sd_enabled Log su SD
+     * @param network_enabled Log remoto
+     */
+    void setLoggingEnabled(bool serial_enabled, bool sd_enabled, bool network_enabled);
+    
+    /**
+     * @brief Ottieni statistiche logging
+     * @return JSON con statistiche
+     */
+    String getLoggingStatistics();
+    
+    /**
+     * @brief Pulisci logs vecchi
+     * @param days_to_keep Giorni da mantenere
+     * @return Numero file eliminati
+     */
+    uint16_t cleanOldLogs(uint8_t days_to_keep = 30);
+    
+    /**
+     * @brief Genera report diagnostico completo
+     * @return String con report
+     */
+    String generateDiagnosticReport();
+    
+    /**
+     * @brief Salva configurazione attuale
+     * @return true se salvataggio riuscito
+     */
+    bool saveConfiguration();
+    
+    /**
+     * @brief Carica configurazione salvata
+     * @return true se caricamento riuscito
+     */
+    bool loadConfiguration();
+
+private:
+    // Puntatori ai sistemi
+    SupercapCharger* _charger;
+    ChargerDisplayUI* _ui;
+    
+    // Configurazione
+    LoggerConfig _config;
+    
+    // File system
+    File _current_log_file;
+    String _current_log_filename;
+    bool _sd_available;
+    
+    // Performance monitoring
+    PerformanceMetrics _metrics;
+    unsigned long _timing_start_times[10];
+    String _timing_operation_names[10];
+    uint8_t _timing_operations_count;
+    
+    // Buffer per logging
+    LogEntry _log_buffer[50];
+    uint8_t _buffer_index;
+    bool _buffer_full;
+    
+    // Timing
+    unsigned long _last_diagnostics;
+    unsigned long _last_performance_update;
+    unsigned long _last_log_flush;
+    unsigned long _last_network_sync;
+    
+    // Network
+    WiFiClient _wifi_client;
+    HTTPClient _http_client;
+    
+    // === METODI PRIVATI ===
+    
+    /**
+     * @brief Scrive entry nel file di log
+     * @param entry Entry da scrivere
+     * @return true se scrittura riuscita
+     */
+    bool writeLogEntryToFile(const LogEntry& entry);
+    
+    /**
+     * @brief Scrive entry su seriale
+     * @param entry Entry da scrivere
+     */
+    void writeLogEntryToSerial(const LogEntry& entry);
+    
+    /**
+     * @brief Formatta entry per output
+     * @param entry Entry da formattare
+     * @return String formattata
+     */
+    String formatLogEntry(const LogEntry& entry);
+    
+    /**
+     * @brief Ottieni timestamp formattato
+     * @return String con timestamp
+     */
+    String getFormattedTimestamp();
+    
+    /**
+     * @brief Ottieni nome livello log
+     * @param level Livello
+     * @return String nome livello
+     */
+    String getLogLevelName(LogLevel level);
+    
+    /**
+     * @brief Ottieni nome tipo log
+     * @param type Tipo
+     * @return String nome tipo
+     */
+    String getLogTypeName(LogType type);
+    
+    /**
+     * @brief Flush buffer log su storage
+     */
+    void flushLogBuffer();
+    
+    /**
+     * @brief Verifica spazio disponibile su SD
+     * @return Spazio libero in byte
+     */
+    uint32_t getSDFreeSpace();
+    
+    /**
+     * @brief Crea directory se non esiste
+     * @param path Path directory
+     * @return true se directory esiste o creata
+     */
+    bool ensureDirectoryExists(const String& path);
+    
+    /**
+     * @brief Ottieni lista file di log
+     * @return Array con nomi file
+     */
+    std::vector<String> getLogFilesList();
+    
+    /**
+     * @brief Calcola checksum file
+     * @param filename Nome file
+     * @return Checksum CRC32
+     */
+    uint32_t calculateFileChecksum(const String& filename);
+    
+    /**
+     * @brief Test specifico di un componente
+     * @param component Nome componente
+     * @param test_function Funzione di test
+     * @return true se test passato
+     */
+    bool runComponentTest(const String& component, std::function<bool()> test_function);
+    
+    /**
+     * @brief Invia notifica critica
+     * @param message Messaggio
+     */
+    void sendCriticalAlert(const String& message);
+    
+    /**
+     * @brief Aggiorna statistiche utilizzo SD
+     */
+    void updateSDUsageStats();
+    
+    /**
+     * @brief Valida configurazione caricata
+     * @param config Configurazione da validare
+     * @return true se valida
+     */
+    bool validateConfiguration(const LoggerConfig& config);
+};
+
+// === MACRO DI CONVENIENZA ===
+
+// Macro per logging semplificato (da usare in tutto il progetto)
+#define LOG_D(component, message, value) if(_logger) _logger->logDebug(component, message, value)
+#define LOG_I(component, message, value) if(_logger) _logger->logInfo(component, message, value)
+#define LOG_W(component, message, value) if(_logger) _logger->logWarning(component, message, value)
+#define LOG_E(component, message, value) if(_logger) _logger->logError(component, message, value)
+#define LOG_C(component, message, value) if(_logger) _logger->logCritical(component, message, value)
+
+// Macro per timing operazioni
+#define START_TIMING(op) if(_logger) _logger->startTimingOperation(op)
+#define END_TIMING(op) if(_logger) _logger->endTimingOperation(op)
+
+// === COSTANTI ===
+
+// Dimensioni buffer e limiti
+constexpr uint8_t MAX_LOG_BUFFER_SIZE = 50;
+constexpr uint32_t LOG_FLUSH_INTERVAL = 30000;     // 30 secondi
+constexpr uint32_t NETWORK_SYNC_INTERVAL = 300000; // 5 minuti
+constexpr uint32_t DIAGNOSTICS_INTERVAL = 300000;  // 5 minuti
+constexpr uint32_t PERFORMANCE_UPDATE_INTERVAL = 10000; // 10 secondi
+
+// Limiti file
+constexpr uint32_t MAX_LOG_FILE_SIZE = 2097152;    // 2MB
+constexpr uint8_t MAX_LOG_FILES_COUNT = 20;
+constexpr uint32_t SD_MIN_FREE_SPACE = 10485760;  // 10MB
+
+// Network timeouts
+constexpr uint16_t HTTP_TIMEOUT_MS = 5000;
+constexpr uint16_t WEBHOOK_TIMEOUT_MS = 3000;
+
+// Dichiarazione puntatore globale per macro
+extern ChargerLogger* _logger;
+
+#endif // CHARGER_LOGGER_DIAGNOSTICS_H

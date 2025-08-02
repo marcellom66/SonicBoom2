@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width,initial-scale=1.0'>
+    <title>🔋 SonicBoom Monitor</title>
+    <style>
+        body{font:14px Arial;background:#1a1a1a;color:#fff;margin:0;padding:10px}
+        .container{max-width:900px;margin:0 auto}
+        .header{text-align:center;margin-bottom:15px}
+        .header h1{color:#4CAF50;margin:0}
+        .status{text-align:center;margin:10px 0;padding:8px;background:#333;border-radius:5px}
+        .connected{background:#2d5a2d}
+        .warning{background:#b8860b}
+        .disconnected{background:#5a2d2d}
+        .lcd-status{background:#1a3a1a;border:2px solid #4CAF50;border-radius:8px;padding:12px;margin:10px 0;text-align:center}
+        .lcd-line{font:16px monospace;margin:2px 0;color:#4CAF50}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:15px 0}
+        .card{background:#333;padding:12px;border-radius:5px;border:1px solid #555}
+        .card h3{margin:0 0 8px 0;color:#4CAF50;font-size:14px}
+        .reading{display:flex;justify-content:space-between;margin:3px 0;padding:4px;background:#444;border-radius:3px;font-size:13px}
+        .value{font-weight:bold;color:#4CAF50}
+        .config{background:#2a2a2a;border:1px solid #555;border-radius:5px;padding:12px;margin:10px 0}
+        .config h3{color:#4CAF50;margin:0 0 10px 0}
+        .config input{width:60px;padding:3px;background:#444;border:1px solid #555;color:#fff;border-radius:3px}
+        .config button{padding:6px 12px;background:#4CAF50;color:#222;border:none;border-radius:3px;cursor:pointer;margin:2px}
+        .config button:hover{background:#45a049}
+        .footer{text-align:center;margin-top:15px;font-size:11px;color:#888}
+        @media(max-width:600px){
+            body{font-size:13px;padding:5px}
+            .container{padding:0 2px}
+            .grid{grid-template-columns:1fr;gap:8px}
+            .card{padding:8px}
+            .card h3{font-size:13px}
+            .reading{font-size:12px;padding:3px}
+            .config{padding:8px}
+            .config input{width:50px;padding:2px}
+            .config button{padding:4px 8px;font-size:12px}
+            .lcd-line{font-size:14px}
+        }
+        @media(max-width:480px){
+            body{font-size:12px;padding:3px}
+            .container{padding:0 1px}
+            .grid{gap:6px}
+            .card{padding:6px}
+            .card h3{font-size:12px}
+            .reading{font-size:11px;flex-direction:column;text-align:center}
+            .config{padding:6px}
+            .config input{width:45px}
+            .config button{width:100%;margin:1px 0;font-size:11px}
+            .header h1{font-size:18px}
+            .lcd-line{font-size:12px}
+        }
+        @media(max-width:375px){
+            body{font-size:11px;padding:2px}
+            .grid{grid-template-columns:1fr;gap:4px}
+            .card{padding:4px;margin:2px 0}
+            .card h3{font-size:11px}
+            .reading{font-size:10px}
+            .config button{font-size:10px;padding:3px}
+            .header h1{font-size:16px}
+            .lcd-status{padding:6px}
+            .lcd-line{font-size:11px}
+        }
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <div class='header'>
+            <h1>🔋 SonicBoom</h1>
+        </div>
+        <div id='connection-status' class='status disconnected'>⏳ Connessione...</div>
+        <div class='lcd-status'>
+            <div class='lcd-line' id='lcd-line1'>SonicBoom v1.0</div>
+            <div class='lcd-line' id='lcd-line2'>Caricamento...</div>
+        </div>
+        <div class='grid'>
+            <div class='card'>
+                <h3>⚡ Tensioni</h3>
+                <div class='reading'>
+                    <span>Batteria:</span>
+                    <span id='battery-voltage' class='value'>--</span>
+                </div>
+                <div class='reading'>
+                    <span>Solare:</span>
+                    <span id='solar-voltage' class='value'>--</span>
+                </div>
+                <div class='reading'>
+                    <span>SC:</span>
+                    <span id='supercap-voltage' class='value'>--</span>
+                </div>
+            </div>
+            <div class='card'>
+                <h3>🔄 Sistema</h3>
+                <div class='reading'>
+                    <span>Corrente:</span>
+                    <span id='current' class='value'>--</span>
+                </div>
+                <div class='reading'>
+                    <span>Stato:</span>
+                    <span id='system-state' class='value'>--</span>
+                </div>
+                <div class='reading'>
+                    <span>Capacità:</span>
+                    <span id='capacitance' class='value'>-- F</span>
+                </div>
+            </div>
+            <div class='card'>
+                <h3>🌡️ Temperature</h3>
+                <div class='reading'>
+                    <span>T1:</span>
+                    <span id='temp1' class='value'>--</span>
+                </div>
+                <div class='reading'>
+                    <span>T2:</span>
+                    <span id='temp2' class='value'>--</span>
+                </div>
+                <div class='reading'>
+                    <span>T3:</span>
+                    <span id='temp3' class='value'>--</span>
+                </div>
+            </div>
+        </div>
+        <div class='config'>
+            <h3>⚙️ Configurazione Rapida</h3>
+            <label>Password: <input type='password' id='config-password' placeholder='Inserire password'> </label><br>
+            <label>VMin: <input type='number' id='min-v' step='0.1' min='10' max='14' disabled> V</label> 
+            <label>VMax: <input type='number' id='max-v' step='0.1' min='12' max='16' disabled> V</label> 
+            <label>Max I: <input type='number' id='max-i' step='0.1' min='1' max='20' disabled> A</label> 
+            <button onclick='saveConfig()' id='save-btn' disabled>💾 Salva</button>
+            <button onclick='loadConfig()'>🔄 Ricarica</button>
+            <div id='config-status' style='margin-top:5px;font-size:12px;'>🔒 Inserire password per modificare</div>
+        </div>
+        <div class='footer'>
+            <div>🔌 <span id='conn-text'>Disconnesso</span> | Ultimo aggiornamento: <span id='last-update'>mai</span></div>
+        </div>
+    </div>
+    <script>
+        let lastUpdate=0;
+        let errorCount=0;
+        let lastSuccessTime=Date.now();
+        let chargerErrorCount=0;
+        let lastChargerSuccessTime=Date.now();
+        
+        function updateData(){
+            const timestamp=Date.now();
+            fetch('/api/sensors?t='+timestamp).then(r=>r.json()).then(data=>{
+                console.log('API Sensors data:',data);
+                if(data.adc && Array.isArray(data.adc)){
+                    document.getElementById('battery-voltage').textContent=(data.adc[0]!==null&&data.adc[0]!==undefined)?data.adc[0].toFixed(1)+'V':'--';
+                    document.getElementById('solar-voltage').textContent=(data.adc[2]!==null&&data.adc[2]!==undefined)?data.adc[2].toFixed(1)+'V':'--';
+                    document.getElementById('supercap-voltage').textContent=(data.adc[3]!==null&&data.adc[3]!==undefined)?(data.adc[3]*1.0189).toFixed(1)+'V':'--';
+                    document.getElementById('current').textContent=(data.adc[1]!==null&&data.adc[1]!==undefined)?data.adc[1].toFixed(1)+'A':'--';
+                }else{
+                    console.warn('ADC data missing or invalid:',data.adc);
+                }
+                
+                // *** AGGIUNTA: Gestione capacità calcolata ***
+                if(data.capacitance!==undefined && data.capacitance!==null){
+                    document.getElementById('capacitance').textContent=data.capacitance+' F';
+                    console.log('Capacità aggiornata:',data.capacitance+' F');
+                }else{
+                    document.getElementById('capacitance').textContent='-- F';
+                    console.log('Capacità non disponibile');
+                }
+                
+                if(data.temperatures && Array.isArray(data.temperatures)){
+                    document.getElementById('temp1').textContent=(data.temperatures[0]!==null&&data.temperatures[0]!==undefined)?data.temperatures[0].toFixed(1)+'°C':'--';
+                    document.getElementById('temp2').textContent=(data.temperatures[1]!==null&&data.temperatures[1]!==undefined)?data.temperatures[1].toFixed(1)+'°C':'--';
+                    document.getElementById('temp3').textContent=(data.temperatures[2]!==null&&data.temperatures[2]!==undefined)?data.temperatures[2].toFixed(1)+'°C':'--';
+                }else{
+                    console.warn('Temperature data missing:',data.temperatures);
+                }
+                
+                errorCount=0;
+                lastSuccessTime=timestamp;
+                document.getElementById('connection-status').className='status connected';
+                document.getElementById('connection-status').textContent='✅ Connesso';
+                document.getElementById('conn-text').textContent='Connesso';
+                const now=new Date();
+                document.getElementById('last-update').textContent=now.toLocaleTimeString();
+            }).catch(err=>{
+                console.error('API Sensors error:',err);
+                errorCount++;
+                const timeSinceSuccess=(timestamp-lastSuccessTime)/1000;
+                if(timeSinceSuccess>90){
+                    document.getElementById('connection-status').className='status disconnected';
+                    document.getElementById('connection-status').textContent='❌ Connessione persa da '+Math.floor(timeSinceSuccess)+'s';
+                    document.getElementById('conn-text').textContent='Disconnesso';
+                }else if(timeSinceSuccess>60){
+                    document.getElementById('connection-status').className='status warning';
+                    document.getElementById('connection-status').textContent='🔄 ESP32 occupato ('+errorCount+'/15)';
+                    document.getElementById('conn-text').textContent='Tentativo '+errorCount;
+                }else if(timeSinceSuccess>30){
+                    document.getElementById('connection-status').className='status warning';
+                    document.getElementById('connection-status').textContent='⚠️ Sistema rallentato';
+                    document.getElementById('conn-text').textContent='Rallentamento';
+                }else{
+                    document.getElementById('connection-status').className='status connected';
+                    document.getElementById('connection-status').textContent='⏳ Caricamento...';
+                    document.getElementById('conn-text').textContent='Caricamento';
+                }
+            });
+            
+            fetch('/api/charger/status?t='+timestamp).then(r=>r.json()).then(data=>{
+                console.log('API Charger data:',data);
+                const states={'Standby':'In Attesa','Ricarica DC':'Carica DC/DC','Ricarica DC progressiva':'Carica DC/DC','Manutenzione':'Completato','Mantenimento':'Completato','Errore':'ERRORE!','Sistema Disabilitato':'Chiave OFF','Pre-carica':'Precarica','Protezione Attiva':'Protezione'};
+                let displayState;
+                if(data.system_control_enabled && !data.system_enabled){
+                    displayState='Chiave OFF';
+                }else if(data.battery_voltage <= 0.1 && data.state === 'Ricarica DC'){
+                    displayState='Chiave OFF';
+                }else{
+                    displayState=states[data.state]||data.state||'Sconosciuto';
+                }
+                
+                chargerErrorCount=0;
+                lastChargerSuccessTime=timestamp;
+                document.getElementById('system-state').textContent=displayState;
+                document.getElementById('lcd-line1').textContent='SonicBoom - '+displayState;
+                let secondLine='OUT:'+(data.supercap_voltage?(data.supercap_voltage*1.0189).toFixed(2)+'V':'N/A');
+                document.getElementById('lcd-line2').textContent=secondLine;
+            }).catch(err=>{
+                console.error('API Charger error:',err);
+                chargerErrorCount++;
+                const timeSinceChargerSuccess=(timestamp-lastChargerSuccessTime)/1000;
+                if(timeSinceChargerSuccess>90){
+                    document.getElementById('system-state').textContent='Errore';
+                    document.getElementById('lcd-line1').textContent='SonicBoom - Errore';
+                    document.getElementById('lcd-line2').textContent='Connessione persa da '+Math.floor(timeSinceChargerSuccess)+'s';
+                }else{
+                    console.log('Charger API: tentativo '+chargerErrorCount+', attendere...');
+                }
+            });
+        }
+        
+        function loadConfig(){
+            fetch('/api/config').then(r=>r.json()).then(data=>{
+                document.getElementById('min-v').value=parseFloat((data.min_voltage||12.0).toFixed(1));
+                document.getElementById('max-v').value=parseFloat((data.max_voltage||14.5).toFixed(1));
+                document.getElementById('max-i').value=parseFloat((data.max_current||15.0).toFixed(1));
+                document.getElementById('config-status').textContent='✅ Configurazione caricata';
+            }).catch(()=>document.getElementById('config-status').textContent='❌ Errore caricamento');
+        }
+        
+        function checkPassword(){
+            const password=document.getElementById('config-password').value;
+            const isValid=password==='sonic2024';
+            document.getElementById('min-v').disabled=!isValid;
+            document.getElementById('max-v').disabled=!isValid;
+            document.getElementById('max-i').disabled=!isValid;
+            document.getElementById('save-btn').disabled=!isValid;
+            if(isValid){
+                document.getElementById('config-status').textContent='✅ Password corretta - Modifica abilitata';
+            }else{
+                document.getElementById('config-status').textContent='🔒 Inserire password per modificare';
+            }
+        }
+        
+        function saveConfig(){
+            const password=document.getElementById('config-password').value;
+            if(password!=='sonic2024'){
+                document.getElementById('config-status').textContent='❌ Password richiesta';
+                return;
+            }
+            const formData=new FormData();
+            formData.append('target_voltage',document.getElementById('max-v').value);
+            formData.append('min_voltage',document.getElementById('min-v').value);
+            formData.append('max_current',document.getElementById('max-i').value);
+            formData.append('config_password',password);
+            document.getElementById('config-status').textContent='⏳ Salvando...';
+            fetch('/api/config',{method:'POST',body:formData}).then(r=>r.json()).then(data=>{
+                if(data.success){
+                    document.getElementById('config-status').textContent='✅ Salvato con successo!';
+                    document.getElementById('config-status').style.color='#4CAF50';
+                    setTimeout(()=>{
+                        document.getElementById('config-status').textContent='🔧 Configurazione';
+                        document.getElementById('config-status').style.color='';
+                    },5000);
+                }else throw new Error(data.error||'Errore sconosciuto');
+            }).catch(e=>document.getElementById('config-status').textContent='❌ Errore: '+e.message);
+        }
+        
+        document.getElementById('config-password').addEventListener('input',checkPassword);
+        setInterval(updateData,15000);
+        updateData();
+        loadConfig();
+    </script>
+</body>
+</html> 
